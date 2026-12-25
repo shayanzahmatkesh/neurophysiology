@@ -3860,3 +3860,43 @@ bdi[dir="ltr"] {
     white-space: normal;
   }
 }
+
+/* Universal crisp styling for ALL tables (including bare <table> in mod07/mod08) */
+.blk-table table,
+.atlas-table-wrap > table,
+.sec-body table,
+table.atlas-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin: 0.9rem 0;
+  font-size: 0.9rem;
+  line-height: 1.75;
+}
+.blk-table thead th,
+.blk-table tr:first-child th,
+.sec-body table thead th,
+.sec-body table tr:first-child th,
+table.atlas-table thead th {
+  background: var(--accent-crimson-grad);
+  color: #ffffff;
+  font-weight: 800;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid rgba(109, 40, 217, 0.35);
+  text-align: start;
+}
+.blk-table td,
+.sec-body table td,
+table.atlas-table td {
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--border-subtle);
+  vertical-align: top;
+  color: var(--text-primary);
+}
+.blk-table tbody tr:nth-child(even) td,
+.sec-body table tbody tr:nth-child(even) td,
+table.atlas-table tbody tr:nth-child(even) td {
+  background: var(--surface-subtle);
+}
