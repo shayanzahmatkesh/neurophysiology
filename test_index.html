@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light" data-lang-mode="fa">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="پورتال جامع فیزیولوژی اعصاب — هشت مبحث آموزشی دوزبانه با خلاصهٔ شب‌امتحانی، گالری تصاویر، مایندمپ و بانک سؤالات اساتید و علوم پایه — دانشگاه علوم پزشکی سمنان، گروه فیزیولوژی">
+  <title>فیزیولوژی اعصاب | Neurophysiology</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='48' font-size='46'%3E🧠%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+<script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true,
+        tags: 'none'
+      },
+      svg: {
+        scale: 1.05,
+        displayAlign: 'center',
+        linebreaks: { inline: false }
+      },
+      options: {
+        enableMenu: false,
+        enableSpeech: false,
+        enableBraille: false,
+        enableEnrichment: false,
+        enableExplorer: false,
+        enableComplexity: false,
+        menuOptions: { settings: { enrich: false, speech: false, braille: false, assistiveMml: false } },
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+        ignoreHtmlClass: 'tex2jax_ignore',
+        processHtmlClass: 'tex2jax_process'
+      },
+      startup: { typeset: false }
+    };
+  </script>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#7c3aed">
+</head>
+<body class="on-home">
+
+  <div class="reading-progress-track" aria-hidden="true">
+    <div id="readingProgressBar" class="reading-progress-fill"></div>
+  </div>
+
+    <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
+
+  <div id="moduleLoadingOverlay" class="portal-loading-overlay hidden" role="status" aria-live="polite">
+    <div class="portal-loading-box">
+      <span class="portal-loading-spinner" aria-hidden="true"></span>
+      <span class="lang-fa">در حال بارگذاری مبحث…</span>
+      <span class="lang-en">Loading module…</span>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       STICKY HEADER
+       ====================================================================== -->
+  <header id="atlasHeader" class="atlas-header">
+    <div class="header-inner">
+      <div class="header-brand-group">
+        <button id="tocToggleBtn" class="icon-btn module-only-ctrl" type="button" title="فهرست مطالب / Table of Contents">
+          <span aria-hidden="true" style="font-size:1.15rem;line-height:1">☰</span>
+        </button>
+        <button id="goHomeBtn" class="portal-home-btn module-only-ctrl" type="button" title="بازگشت به صفحه اصلی / Back to Home">
+          <span>🏠</span>
+          <span class="btn-label lang-fa">صفحه اصلی</span>
+          <span class="btn-label lang-en">Home</span>
+        </button>
+        <a id="brandHomeLink" href="#home" class="brand-identity">
+          <span class="brand-mark" aria-hidden="true">
+            <span style="font-size:1.2rem;line-height:1">🧠</span>
+          </span>
+          <span class="brand-text">
+            <strong id="headerBrandFa" class="brand-title-fa lang-fa">پورتال فیزیولوژی اعصاب</strong>
+            <span id="headerBrandEn" class="brand-title-en lang-en">Neurophysiology Portal</span>
+          </span>
+        </a>
+      </div>
+
+      <div class="header-search-wrap module-only-ctrl" role="search">
+        <div class="search-input-box">
+          <span aria-hidden="true" style="font-size:0.95rem">🔍</span>
+          <input id="globalSearchInput" type="search" placeholder="جست‌وجو / Search..." autocomplete="off">
+          <div id="searchControls" class="search-controls hidden">
+            <span id="searchMatchCount" class="search-count">0/0</span>
+            <button id="searchPrevBtn" class="search-nav-btn" type="button" title="قبلی / Prev">▲</button>
+            <button id="searchNextBtn" class="search-nav-btn" type="button" title="بعدی / Next">▼</button>
+            <button id="searchClearBtn" class="search-nav-btn" type="button" title="پاک کردن / Clear">×</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="segmented-control" role="group" aria-label="Language Mode">
+          <button type="button" class="seg-btn" data-lang-switch="bilingual">دوزبانه</button>
+          <button type="button" class="seg-btn active" data-lang-switch="fa">FA</button>
+          <button type="button" class="seg-btn" data-lang-switch="en">EN</button>
+        </div>
+
+        <div class="segmented-control" role="group" aria-label="Theme Mode">
+          <button type="button" class="seg-btn active" data-theme-switch="light" title="روشن / Light">☀</button>
+          <button type="button" class="seg-btn" data-theme-switch="auto" title="خودکار / Auto">Auto</button>
+          <button type="button" class="seg-btn" data-theme-switch="dark" title="تیره / Dark">☾</button>
+        </div>
+
+        <button id="snowToggleBtn" class="action-pill-btn snow-toggle-btn active" type="button" aria-pressed="true" title="برف / Snow">
+          <span aria-hidden="true">❄️</span>
+          <span class="btn-label lang-fa">برف</span>
+          <span class="btn-label lang-en">Snow</span>
+        </button>
+        <button id="toggleStudyBarBtn" class="action-pill-btn module-only-ctrl" type="button" title="ابزارهای مطالعه / Study Tools">
+          <span>🖍</span>
+          <span class="btn-label lang-fa">مطالعه</span>
+          <span class="btn-label lang-en">Study</span>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- COMPACT SINGLE-ROW STUDY TOOLBAR -->
+    <div id="studyToolbar" class="study-toolbar hidden" role="toolbar">
+      <div class="study-toolbar-inner">
+        <div class="tool-group">
+          <button type="button" class="tool-btn active" data-study-tool="select"><span class="lang-fa">نشانگر</span><span class="lang-en">Cursor</span></button>
+          <button type="button" class="tool-btn" data-study-tool="highlight"><span class="lang-fa">هایلایت</span><span class="lang-en">Highlight</span></button>
+          <button type="button" class="tool-btn" data-study-tool="underline"><span class="lang-fa">زیرخط</span><span class="lang-en">Underline</span></button>
+          <button type="button" class="tool-btn" data-study-tool="pen"><span class="lang-fa">قلم</span><span class="lang-en">Pen</span></button>
+          <button type="button" class="tool-btn" data-study-tool="eraser"><span class="lang-fa">پاک‌کن</span><span class="lang-en">Eraser</span></button>
+        </div>
+        <span class="et-sep"></span>
+        <div class="tool-group">
+          <button type="button" class="color-swatch active" data-color="yellow" style="--swatch:#fde047" title="زرد / Yellow"></button>
+          <button type="button" class="color-swatch" data-color="mint" style="--swatch:#6ee7b7" title="سبز نعنایی / Mint"></button>
+          <button type="button" class="color-swatch" data-color="emerald" style="--swatch:#10b981" title="سبز جنگلی / Emerald"></button>
+          <button type="button" class="color-swatch" data-color="sky" style="--swatch:#7dd3fc" title="آبی آسمانی / Sky"></button>
+          <button type="button" class="color-swatch" data-color="blue" style="--swatch:#2563eb" title="آبی کاربنی / Blue"></button>
+          <button type="button" class="color-swatch" data-color="violet" style="--swatch:#a78bfa" title="بنفش / Violet"></button>
+          <button type="button" class="color-swatch" data-color="orange" style="--swatch:#fb923c" title="نارنجی / Orange"></button>
+          <button type="button" class="color-swatch" data-color="crimson" style="--swatch:#dc2626" title="قرمز / Red"></button>
+          <button type="button" class="color-swatch" data-color="ink" style="--swatch:#1e293b" title="مشکی / Ink"></button>
+          <label class="custom-color-wrap" title="انتخاب رنگ دلخواه / Custom Color">
+            <input id="customPenColor" type="color" value="#7c3aed" aria-label="رنگ دلخواه قلم">
+            <span aria-hidden="true">🎨</span>
+          </label>
+          <input id="penSizeRange" type="range" min="1.5" max="10" step="0.5" value="2.5" style="width:65px" title="ضخامت قلم / Pen Width">
+        </div>
+        <span class="et-sep"></span>
+        <div class="tool-group">
+          <button id="undoPenBtn" type="button" class="tool-btn"><span class="lang-fa">بازگردانی قلم</span><span class="lang-en">Undo Pen</span></button>
+          <button id="clearCanvasBtn" type="button" class="tool-btn"><span class="lang-fa">پاک‌سازی قلم</span><span class="lang-en">Clear Pen</span></button>
+          <button id="clearHighlightsBtn" type="button" class="tool-btn"><span class="lang-fa">پاک‌سازی هایلایت‌ها</span><span class="lang-en">Clear Marks</span></button>
+          <button id="exportJsonBtn" type="button" class="tool-btn">JSON ⬇</button>
+          <label class="tool-btn" style="cursor:pointer">JSON ⬆<input id="importJsonInput" type="file" accept="application/json" hidden=""></label>
+          <button id="closeStudyBarBtn" type="button" class="tool-btn active">✓</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ULTRA-COMPACT SINGLE-ROW ADVANCED EDIT TOOLBAR -->
+  </header>
+
+  <div id="sidebarBackdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+  <!-- ======================================================================
+       NEUROPHYSIOLOGY PORTAL — MAIN HOMEPAGE
+       ====================================================================== -->
+  <section id="portalHomeView" class="portal-home-view" aria-label="صفحهٔ اصلی پورتال فیزیولوژی اعصاب">
+    <div class="portal-hero">
+      <div class="portal-eyebrow-row">
+        <span class="portal-eyebrow">
+          <img src="assets/semums-logo.png" alt="آرم دانشگاه علوم پزشکی سمنان" style="width:28px;height:28px;object-fit:contain;vertical-align:middle">
+          <span class="lang-fa">دانشگاه علوم پزشکی سمنان • دانشکده پزشکی • گروه فیزیولوژی</span>
+          <span class="lang-en">Semnan University of Medical Sciences • School of Medicine • Department of Physiology</span>
+        </span>
+      </div>
+      <h1 class="portal-hero-title">
+        <span class="lang-fa">پورتال جامع فیزیولوژی اعصاب</span>
+        <span class="lang-en">Comprehensive Neurophysiology Portal</span>
+      </h1>
+
+
+      <div class="portal-credits-bar">
+        <div class="credit-pill">
+          <span class="credit-icon">👨‍⚕️</span>
+          <span class="lang-fa"><strong>اساتید درس:</strong> دکتر علی رشیدی‌پور و دکتر حسین میلادی گرجی</span>
+          <span class="lang-en"><strong>Instructors:</strong> Dr. Ali Rashidipour & Dr. Hossein Miladi Gorji</span>
+        </div>
+        <div class="credit-pill">
+          <span class="credit-icon">✍️</span>
+          <span class="lang-fa"><strong>نویسندگان:</strong> شایان زحمت‌کش، علی شنائیان، طاها شاهچراغ، سامی بزرگ‌نیا، مرصاد علیزاده، علی حافظی</span>
+          <span class="lang-en"><strong>Authors:</strong> Shayan Zahmatkesh, Ali Shenayan, Taha Shahcheragh, Sami Bozorgnia, Mersad Alizadeh, Ali Hafezi</span>
+        </div>
+        <a href="https://t.me/semums_med59jozve" target="_blank" rel="noopener noreferrer" class="credit-pill tg-credit-pill">
+          <svg class="tg-icon" viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+          <span class="lang-fa"><strong>کانال تلگرام:</strong> <span dir="ltr">@semums_med59jozve</span></span>
+          <span class="lang-en"><strong>Telegram:</strong> <span dir="ltr">@semums_med59jozve</span></span>
+        </a>
+      </div>
+
+
+    </div>
+
+    <div class="portal-section-head">
+      <h2>
+        <span class="lang-fa">📚 مباحث فیزیولوژی اعصاب</span>
+        <span class="lang-en">📚 Neurophysiology Modules</span>
+      </h2>
+      <span>
+        <span class="lang-fa">برای ورود به جزوه، خلاصه یا آزمون هر مبحث کلیک کنید</span>
+        <span class="lang-en">Click any module to open its guide, summary, or quiz</span>
+      </span>
+    </div>
+
+    <div id="portalCategoryFilter" class="portal-cat-filter" role="tablist" aria-label="دسته‌بندی مباحث">
+      <button type="button" class="cat-pill active" data-pcat="all"><span class="lang-fa">همهٔ مباحث (۸)</span><span class="lang-en">All Modules (8)</span></button>
+      <button type="button" class="cat-pill" data-pcat="movement"><span class="lang-fa">حرکت</span><span class="lang-en">Movement</span></button>
+      <button type="button" class="cat-pill" data-pcat="cortex"><span class="lang-fa">قشر و رفتار</span><span class="lang-en">Cortex &amp; Behavior</span></button>
+      <button type="button" class="cat-pill" data-pcat="autonomic"><span class="lang-fa">خودمختار و مایعات مغزی</span><span class="lang-en">Autonomic &amp; Brain Fluids</span></button>
+    </div>
+
+    <!-- 8 THEMATIC MODULE CARDS (rendered by app.js) -->
+    <div id="portalModulesGrid" class="portal-active-grid"></div>
+
+    <footer class="atlas-footer" style="margin-top:2.2rem">
+      <div>
+        <span class="lang-fa">پورتال جامع فیزیولوژی اعصاب • گروه فیزیولوژی، دانشگاه علوم پزشکی سمنان • نویسندگان: شایان زحمت‌کش، علی شنائیان، طاها شاهچراغ، سامی بزرگ‌نیا، مرصاد علیزاده، علی حافظی</span><span class="lang-en">Comprehensive Neurophysiology Portal • Department of Physiology, Semnan University of Medical Sciences • Authors: Shayan Zahmatkesh, Ali Shenayan, Taha Shahcheragh, Sami Bozorgnia, Mersad Alizadeh, Ali Hafezi</span> <a href="https://t.me/semums_med59jozve" target="_blank" rel="noopener noreferrer" class="footer-tg-link"><svg class="tg-icon" viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> <span dir="ltr">@semums_med59jozve</span></a>
+        <span class="lang-en">Neurophysiology Portal • Department of Physiology, Semnan University of Medical Sciences</span>
+      </div>
+      <span style="font-family:var(--font-en);font-size:0.78rem">SEMUMS • Neurophysiology</span>
+    </footer>
+  </section>
+
+  <!-- ======================================================================
+       MODULE READING SHELL (SIDEBAR + MAIN CONTENT + SUMMARY + QUIZ)
+       ====================================================================== -->
+  <div class="atlas-shell">
+    <aside id="tocSidebar" class="atlas-sidebar" aria-label="فهرست مطالب">
+      <div class="sidebar-header">
+        <strong id="sidebarTocHeading" style="font-size:0.86rem;color:var(--accent-primary)">
+          <span class="lang-fa">فهرست مطالب</span>
+          <span class="lang-en">Contents</span>
+        </strong>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" type="button">✕</button>
+      </div>
+      <div class="sidebar-progress-card">
+        <div class="progress-meta">
+          <span><span class="lang-fa">پیشرفت مطالعه</span><span class="lang-en">Reading Progress</span></span>
+          <strong id="tocProgressPercent">0%</strong>
+        </div>
+        <div class="progress-bar-bg"><div id="tocProgressFill" class="progress-bar-fill"></div></div>
+      </div>
+      <nav aria-label="فهرست بخش‌ها"><ol id="tocList" class="toc-list"></ol></nav>
+    </aside>
+
+    <main id="atlasMain" class="atlas-main">
+      <svg id="drawingLayer" class="drawing-layer" aria-hidden="true"></svg>
+
+      <section id="atlasHero" class="atlas-hero">
+        <div class="module-meta-strip">
+          <span class="lang-fa">فیزیولوژی اعصاب • گروه فیزیولوژی، دانشگاه علوم پزشکی سمنان</span>
+          <span class="lang-en">Neurophysiology • Department of Physiology, Semnan University of Medical Sciences</span>
+        </div>
+        <h1 id="heroTitle" class="hero-title"></h1>
+        <p id="heroLead" class="hero-lead"></p>
+
+        <nav class="quick-nav-grid" aria-label="دسترسی سریع بخش‌های جزوه">
+          <a id="qnavStartGuide" href="#atlasContent" class="quick-nav-card">
+            <div class="qnav-top">
+              <strong class="qnav-title"><span class="lang-fa">📖 شروع مطالعهٔ جزوه</span><span class="lang-en">📖 Start Study Guide</span></strong>
+              <span id="qnavSectionBadge" class="qnav-badge"></span>
+            </div>
+            <span class="qnav-sub">
+              <span class="lang-fa">متن کامل دوزبانه، جداول، نکات بالینی و امتحانی</span>
+              <span class="lang-en">Full bilingual text, tables, clinical &amp; exam pearls</span>
+            </span>
+          </a>
+          <a href="#ne-summary-section" class="quick-nav-card summary-card">
+            <div class="qnav-top">
+              <strong class="qnav-title"><span class="lang-fa">⚡ خلاصهٔ شب‌امتحانی</span><span class="lang-en">⚡ High-Yield Summary</span></strong>
+              <span class="qnav-badge"><span class="lang-fa">مرور سریع</span><span class="lang-en">Quick Review</span></span>
+            </div>
+            <span class="qnav-sub">
+              <span class="lang-fa">چکیدهٔ ساختاریافتهٔ نکات کلیدی، مکانیسم‌ها و مفاهیم پرتکرار</span>
+              <span class="lang-en">Structured key mechanisms, values &amp; exam essentials</span>
+            </span>
+          </a>
+          <a id="qnavVideoCard" href="#ne-videos-section" class="quick-nav-card video-card">
+            <div class="qnav-top">
+              <strong class="qnav-title"><span class="lang-fa">🎬 انیمیشن‌های یوتیوب</span><span class="lang-en">🎬 YouTube Animations</span></strong>
+              <span id="qnavVideoBadge" class="qnav-badge"></span>
+            </div>
+            <span class="qnav-sub">
+              <span class="lang-fa">پلیر اختصاصی ویدیوها و انیمیشن‌های آموزشی مرتبط با همین مبحث</span>
+              <span class="lang-en">Curated neurophysiology animations playable inline</span>
+            </span>
+          </a>
+          <a href="#ne-quiz-section" class="quick-nav-card quiz-card">
+            <div class="qnav-top">
+              <strong class="qnav-title"><span class="lang-fa">📝 آزمون تعاملی</span><span class="lang-en">📝 Interactive Quiz</span></strong>
+              <span id="qnavQuizBadge" class="qnav-badge"></span>
+            </div>
+            <span class="qnav-sub">
+              <span class="lang-fa">سؤالات اساتید و سؤالات علوم پایه با پاسخنامهٔ تشریحی ساختاریافته</span>
+              <span class="lang-en">Faculty and Basic Sciences MCQs with structured rationales</span>
+            </span>
+          </a>
+          <a id="qnavMindmapCard" href="mindmap.html?mod=mod1" target="_blank" rel="noopener" class="quick-nav-card mindmap-card">
+            <div class="qnav-top">
+              <strong class="qnav-title"><span class="lang-fa">🧠 مایندمپ مبحث</span><span class="lang-en">🧠 Module Mindmap</span></strong>
+              <span class="qnav-badge"><span class="lang-fa">تب جدید ↗</span><span class="lang-en">New Tab ↗</span></span>
+            </div>
+            <span class="qnav-sub">
+              <span class="lang-fa">نقشهٔ ذهنی تعاملی با دانلود PNG، PDF و Word (سایز A4 افقی)</span>
+              <span class="lang-en">Interactive mindmap with PNG, PDF &amp; Word (A4 landscape) export</span>
+            </span>
+          </a>
+        </nav>
+      </section>
+
+      <div id="atlasContent" class="atlas-content"></div>
+
+      <!-- YOUTUBE EDUCATIONAL ANIMATIONS SECTION -->
+      <section id="ne-videos-section" class="atlas-special-section videos-section" aria-label="ویدیوها و انیمیشن‌های آموزشی یوتیوب">
+        <div class="special-section-header">
+          <div>
+            <span class="special-badge lavender"><span class="lang-fa">ویدیوهای آموزشی یوتیوب</span><span class="lang-en">YouTube Educational Videos</span></span>
+            <h2 class="special-title-fa lang-fa">انیمیشن‌ها و ویدیوهای آموزشی مرتبط با این مبحث</h2>
+            <p class="special-title-en lang-en">Curated Educational Animations &amp; Video Lectures</p>
+          </div>
+          <a href="#ne-summary-section" class="action-pill-btn">
+            <span>⚡</span>
+            <span class="lang-fa">خلاصهٔ شب‌امتحانی</span>
+            <span class="lang-en">High-Yield Summary</span>
+          </a>
+        </div>
+        <div id="youtubeGridContainer" class="yt-grid"></div>
+      </section>
+
+      <!-- HIGH-YIELD SUMMARY SECTION -->
+      <section id="ne-summary-section" class="atlas-special-section" aria-label="خلاصهٔ جامع امتحانی">
+        <div class="special-section-header">
+          <div>
+            <span class="special-badge violet"><span class="lang-fa">مرور سریع و شب‌امتحانی</span><span class="lang-en">High-Yield Exam Review</span></span>
+            <h2 id="summaryTitleFa" class="special-title-fa lang-fa"></h2>
+            <p id="summaryTitleEn" class="special-title-en lang-en"></p>
+          </div>
+          <a href="#ne-quiz-section" class="action-pill-btn">
+            <span>📝</span>
+            <span class="lang-fa">رفتن به آزمون</span>
+            <span class="lang-en">Go to Quiz</span>
+          </a>
+        </div>
+        <div id="summaryGridContainer" class="summary-grid"></div>
+      </section>
+
+      <!-- INTERACTIVE QUIZ SECTION -->
+      <section id="ne-quiz-section" class="atlas-special-section quiz-section" aria-label="نمونه سؤالات و آزمون تعاملی">
+        <div class="special-section-header quiz-header">
+          <div class="quiz-header-titles">
+            <span class="special-badge amber"><span class="lang-fa">آزمون تعاملی و خودارزیابی</span><span class="lang-en">Interactive Self-Assessment</span></span>
+            <h2 class="special-title-fa lang-fa">بانک سؤالات و آزمون مبحث</h2>
+            <p class="special-title-en lang-en">Topic Question Bank &amp; Interactive Quiz</p>
+          </div>
+          <div class="quiz-header-actions">
+            <button id="quizStudyModeBtn" type="button" class="quiz-study-btn" aria-pressed="false" title="نمایش همهٔ پاسخنامه تشریحی / Show All Answer Keys">
+              <span aria-hidden="true">📖</span>
+              <span class="quiz-reset-label">
+                <span class="lang-fa">نمایش کلید و پاسخنامهٔ تشریحی</span>
+                <span class="lang-en">Study Answer Key</span>
+              </span>
+            </button>
+            <button id="quizResetBtn" type="button" class="quiz-reset-btn" title="شروع مجدد آزمون / Reset Quiz">
+            <span class="quiz-reset-icon" aria-hidden="true">↺</span>
+            <span class="quiz-reset-label">
+              <span class="lang-fa">شروع مجدد آزمون</span>
+              <span class="lang-en">Reset Quiz</span>
+            </span>
+          </button>
+          </div>
+        </div>
+
+        <div class="quiz-dashboard">
+          <div class="quiz-stats" aria-live="polite">
+            <div id="qStatTotal" class="qstat-card total"></div>
+            <div id="qStatCorrect" class="qstat-card ok"></div>
+            <div id="qStatWrong" class="qstat-card bad"></div>
+            <div id="qStatPercent" class="qstat-card acc"></div>
+          </div>
+          <div class="quiz-progress-row">
+            <progress id="quizProgress" value="0" max="1" aria-labelledby="qStatTotal"></progress>
+          </div>
+          <p class="quiz-hint">
+            <span class="lang-fa">روی هر گزینه کلیک کنید تا پاسخنامهٔ تشریحی ساختاریافته نمایش داده شود.</span>
+            <span class="lang-en">Click any option to view the structured scientific rationale.</span>
+          </p>
+        </div>
+
+        <div id="quizFilters" class="quiz-filters" role="group" aria-label="فیلتر سؤالات"></div>
+        <div id="quizList" class="quiz-list"></div>
+      </section>
+
+      <footer class="atlas-footer">
+        <div class="module-footer-left"><span id="moduleFooterText"></span> <a href="https://t.me/semums_med59jozve" target="_blank" rel="noopener noreferrer" class="footer-tg-link"><svg class="tg-icon" viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg> <span dir="ltr">@semums_med59jozve</span></a></div>
+        <button id="backToTopBtn" type="button" class="back-to-top-btn">
+          <span class="lang-fa">بازگشت به بالا ↑</span>
+          <span class="lang-en">Back to Top ↑</span>
+        </button>
+      </footer>
+    </main>
+  </div>
+
+  <!-- ======================================================================
+       EDITOR MODALS (AUTOMATICALLY STRIPPED IN PUBLIC RELEASE EXPORT)
+       ====================================================================== -->
+
+  <!-- MATHTYPE / FORMULA INSERT MODAL -->
+
+  <!-- ADD TABLE MODAL -->
+
+  <!-- ADD FIGURE MODAL WITH DIRECT COPY-PASTE (CTRL+V) SUPPORT -->
+
+  <!-- LIGHTBOX -->
+  <div id="imageLightbox" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="نمایش تصویر">
+    <div class="lightbox-dialog">
+      <div class="lightbox-header">
+        <div class="lightbox-title-group">
+          <span id="lightboxCounter" class="lightbox-counter" dir="ltr">1 / 1</span>
+          <strong id="lightboxTitle" class="lightbox-title">تصویر</strong>
+        </div>
+        <div class="lightbox-tools">
+          <button id="lightboxZoomOutBtn" type="button" class="icon-btn" aria-label="کوچک‌نمایی" title="کوچک‌نمایی (−)">−</button>
+          <span id="lightboxZoomLevel" class="lightbox-zoom-level" dir="ltr" aria-live="polite">100%</span>
+          <button id="lightboxZoomInBtn" type="button" class="icon-btn" aria-label="بزرگ‌نمایی" title="بزرگ‌نمایی (+)">+</button>
+          <button id="lightboxZoomResetBtn" type="button" class="icon-btn lightbox-fit-btn" aria-label="اندازه متناسب با صفحه" title="اندازه متناسب با صفحه (0)">متناسب</button>
+          <button id="lightboxCloseBtn" type="button" class="icon-btn" aria-label="بستن" title="بستن (Esc)">✕</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightboxStage">
+        <div id="lightboxMediaContainer" class="lightbox-media-container"></div>
+        <button id="lightboxPrevBtn" type="button" class="lightbox-nav-btn prev" aria-label="تصویر قبلی / Previous image" title="تصویر قبلی (→) / Previous image (←)"><svg class="nav-chevron" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        <button id="lightboxNextBtn" type="button" class="lightbox-nav-btn next" aria-label="تصویر بعدی / Next image" title="تصویر بعدی (←) / Next image (→)"><svg class="nav-chevron" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <div id="lightboxHint" class="lightbox-hint">
+          <span class="lightbox-hint-desktop">بزرگ‌نمایی: اسکرول ماوس یا دو کلیک • جابه‌جایی: کشیدن</span>
+          <span class="lightbox-hint-touch">بزرگ‌نمایی: دو ضربه یا دو انگشت • جابه‌جایی: کشیدن</span>
+        </div>
+      </div>
+      <div id="lightboxCaption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- ======================================================================
+       SCRIPTS (MODULAR DATA + ENGINE)
+       ====================================================================== -->
+
+  <script id="publishedStateScript">window.IS_PUBLIC_RELEASE = true;
+window.PORTAL_STORAGE_PREFIX = 'neurophysio_public_';
+window.PORTAL_MODULES = window.PORTAL_MODULES || {};</script>
+  <script src="js/modules/catalog.js"></script>
+  <script>window.GI_MODULES = window.GI_MODULES || [];</script>
+  <script src="js/app.js"></script>
+
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const open = document.querySelector('[data-open-mod="mod1"]');
+    if (!open) { document.body.dataset.testReport = 'no-open-button'; return; }
+    open.click();
+    setTimeout(() => {
+      const firstCard = document.querySelector('#quizList .quiz-card-item');
+      const option = firstCard && firstCard.querySelector('.quiz-opt-btn');
+      if (!option) { document.body.dataset.testReport = 'no-question-option'; return; }
+      option.click();
+      setTimeout(() => {
+        const report = {
+          explanationVisible: !!document.querySelector('#quizList .quiz-exp-box'),
+          reviewLinkCount: document.querySelectorAll('#quizList [data-jump-spread], #quizList .quiz-ref-btn').length,
+          returnQuizButtonExists: !!document.getElementById('returnQuizFab'),
+          activeHighlightCount: document.querySelectorAll('.answer-passage-active').length
+        };
+        document.body.dataset.testReport = JSON.stringify(report);
+      }, 500);
+    }, 1400);
+  }, 700);
+});
+</script>
+
+</body>
+</html>

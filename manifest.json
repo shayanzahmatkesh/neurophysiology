@@ -1,0 +1,27 @@
+{
+  "name": "پورتال جامع فیزیولوژی اعصاب",
+  "short_name": "فیزیولوژی اعصاب",
+  "description": "هشت مبحث آموزشی دوزبانهٔ فیزیولوژی اعصاب با خلاصهٔ شب‌امتحانی، مایندمپ و بانک سؤالات اساتید و علوم پایه",
+  "lang": "fa",
+  "dir": "rtl",
+  "department": "گروه فیزیولوژی",
+  "university": "دانشگاه علوم پزشکی سمنان",
+  "modules": 8,
+  "mindmap": true,
+  "authors_fa": [
+    "شایان زحمت‌کش",
+    "علی شنائیان",
+    "طاها شاهچراغ",
+    "سامی بزرگ‌نیا",
+    "مرصاد علیزاده",
+    "علی حافظی"
+  ],
+  "authors_en": [
+    "Shayan Zahmatkesh",
+    "Ali Shenayan",
+    "Taha Shahcheragh",
+    "Sami Bozorgnia",
+    "Mersad Alizadeh",
+    "Ali Hafezi"
+  ]
+}
