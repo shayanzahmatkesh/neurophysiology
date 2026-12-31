@@ -4,7 +4,7 @@ A bilingual (Persian/English) study portal for neurophysiology, based on the lec
 
 **Live site:** https://shayanzahmatkesh.github.io/neurophysiology/
 
-**Offline download (whole site as ZIP):** https://github.com/shayanzahmatkesh/neurophysiology/archive/refs/heads/main.zip
+**Offline download (whole site as ZIP):** [GitHub Releases](https://github.com/shayanzahmatkesh/neurophysiology/releases) · archive: https://github.com/shayanzahmatkesh/neurophysiology/archive/refs/heads/main.zip
 
 ## Scope
 

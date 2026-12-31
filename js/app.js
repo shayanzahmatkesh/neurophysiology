@@ -2067,7 +2067,7 @@
             </span>
           </div>
           <div class="gallery-header-tools">
-            <span class="gallery-counter" dir="ltr" aria-live="polite">1 / ${figures.length}</span>
+            <span class="gallery-counter" aria-live="polite"><span class="lang-fa">شکل</span><span class="lang-en">Figure</span> <span dir="ltr">1 / ${figures.length}</span></span>
             <button type="button" class="gallery-zoom-btn" data-open-lightbox="${chIdx},${spIdx},${lbIdx0}" title="بزرگ‌نمایی / Zoom">
               <span aria-hidden="true">🔍</span>
               <span class="lang-fa">بزرگ‌نمایی</span>
