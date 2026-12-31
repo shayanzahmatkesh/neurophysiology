@@ -1,0 +1,109 @@
+/* ==========================================================================
+   FONT-SIZE CONTROL — single-source scaling (loaded LAST on every page:
+   index, flashcards, games hub + game pages, mindmap)
+   Adapted from Bacteriology v15 css/font-scale.css to this portal's
+   baselines. Mechanism (no double-scaling):
+   - js/font-scale.js only sets --font-scale / --user-font-scale (80–160%,
+     5% steps, persisted) + data-font-scale-value. It never sets an inline
+     root font-size, so the responsive baselines below stay in charge.
+   - html font-size = baseline × --font-scale (16px desktop, 16.5px mobile like Bacteriology — the baselines style.css already designed). Every rem
+     component (headings, tables, captions, quiz, TOC, cards, buttons)
+     scales exactly once via the root; body is plain rem in style.css /
+     flashcards, so body text scales once too (previously root × body
+     calc() multiplied twice and the mobile 14px baseline was overridden
+     by an inline 16px root).
+   - clamp() headings: px bounds × --font-scale, identical at 100% and
+     fully proportional at any scale, with the mobile sizes style.css
+     intended (engine-fixes.css desktop clamp previously overrode them,
+     inflating the mobile hero to 27.2px).
+   ========================================================================== */
+
+:root { --font-scale: 1; --user-font-scale: 1; }
+
+html { font-size: calc(16px * var(--font-scale, 1)); }
+@media (max-width: 768px) {
+  html { font-size: calc(16.5px * var(--font-scale, 1)) !important; }
+}
+@media (max-width: 480px) {
+  html { font-size: calc(16.5px * var(--font-scale, 1)) !important; }
+}
+
+/* --- clamp() headings scale proportionally (desktop) --- */
+.chapter-title-fa           { font-size: calc(clamp(19.2px, 2vw, 24.32px) * var(--font-scale, 1)); }
+.chapter-title-en           { font-size: calc(clamp(15.2px, 1.3vw, 17.28px) * var(--font-scale, 1)); }
+.special-title-fa           { font-size: calc(clamp(20.48px, 2.2vw, 26.4px) * var(--font-scale, 1)); }
+.portal-hero-title .lang-fa { font-size: calc(clamp(27.2px, 3.3vw, 38.4px) * var(--font-scale, 1)); }
+.portal-hero-title .lang-en { font-size: calc(clamp(16.8px, 1.8vw, 21.6px) * var(--font-scale, 1)); }
+.g-hero h1                  { font-size: calc(clamp(27.2px, 4.5vw, 41.6px) * var(--font-scale, 1)); }
+.g-title                    { font-size: calc(clamp(24px, 4vw, 33.6px) * var(--font-scale, 1)); }
+
+/* --- Mobile heading sizes (style.css ≤768px design, × scale) --- */
+@media (max-width: 768px) {
+  .portal-hero-title .lang-fa { font-size: calc(clamp(17.08px, 5.2vw, 21.28px) * var(--font-scale, 1)); }
+  .portal-hero-title .lang-en { font-size: 0.86rem; }
+  .special-title-fa           { font-size: calc(clamp(14.28px, 4.3vw, 17.08px) * var(--font-scale, 1)); }
+  .chapter-title-en           { font-size: 0.8rem; }
+}
+
+/* --- The control itself: px-sized so A− / % / A+ stays reachable at
+       80% and 160% alike (standalone pages; index uses .segmented-control) --- */
+.font-scale-ctrl {
+  display: inline-flex; align-items: stretch; gap: 2px; padding: 2px;
+  flex-shrink: 0; direction: ltr;
+  border: 1px solid #ddd6fe; border-radius: 999px; background: #fff;
+}
+.font-scale-ctrl button {
+  appearance: none; border: none; background: transparent; color: #5b21b6;
+  font-family: inherit; font-size: 13px; font-weight: 800; line-height: 1;
+  min-height: 28px; padding: 0 8px; border-radius: 999px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.font-scale-ctrl button:hover:not(:disabled) { background: #f5f3ff; color: #7c3aed; }
+.font-scale-ctrl button:focus-visible { outline: 2px solid #7c3aed; outline-offset: 1px; }
+[data-font-scale][disabled] { opacity: .4; pointer-events: none; }
+.font-scale-control .seg-btn { min-width: 2.2rem; }
+
+/* --- Overflow guards at large scales (160%) --- */
+.header-inner { flex-wrap: wrap; }
+.header-actions { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+.header-search-wrap, .brand-text { min-width: 0; }
+.pmod-card, .quick-nav-card, .summary-card, .summary-card-box,
+.quiz-card-item, .blk-callout, .blk-callout-body, .credit-pill { min-width: 0; }
+.blk-paragraph, .blk-list, .summary-bullets, .quiz-opt-btn,
+.toc-link, .pmod-desc { overflow-wrap: break-word; }
+.atlas-table-wrap, .atlas-table-scroll, .table-wrap, .table-scroll {
+  max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+mjx-container { max-width: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+html, body { overflow-x: clip; }
+
+/* Print/PDF output is independent of the on-screen scale. */
+@media print {
+  html { font-size: 16px !important; }
+  .font-scale-control, .font-scale-ctrl { display: none !important; }
+}
+
+/* v13 mobile readability (Bacteriology parity) */
+@media (max-width: 768px) {
+  body { font-size: 1rem; }
+  .blk-paragraph, .blk-list, .blk-callout-body, .quiz-q-fa, .quiz-opt-fa, .summary-bullets { font-size: 1.06rem; line-height: 1.95; }
+  .atlas-table { font-size: 0.95rem; }
+  .toc-link, .toc-sublink { font-size: 0.92rem; }
+  .quiz-opt-btn, .pmod-btn, .cat-pill, .credit-pill { min-height: 44px; }
+}
+
+/* v13 a11y */
+:root{--text-muted:#6b4f35}
+:focus-visible{outline:2px solid #7c3aed;outline-offset:2px}
+
+/* v13 header compact */
+@media (max-width:768px){.header-actions .seg-btn{min-height:34px}.action-pill-btn{min-height:34px;min-width:40px}html{scroll-padding-top:132px}#globalSearchInput{font-size:16px;min-height:40px}.quiz-opt-en,.quiz-opt-btn{font-size:1rem}.atlas-table{font-size:.85rem}}
+#imageLightbox .lightbox-tools .lightbox-fit-btn{width:auto;min-width:52px}
+.lightbox-tools .icon-btn,.lightbox-nav-btn{min-height:40px}
+.blk-paragraph,.blk-list{font-size:1.02rem}
+@media (max-width:768px){.blk-paragraph,.blk-list{font-size:1.06rem}}
+
+/* Neurophysiology: body text scales once; mobile baseline is readable (not 13.5px). */
+body{font-size:calc(15.5px * var(--font-scale,1))}
+@media (max-width:768px){body{font-size:calc(16.5px * var(--font-scale,1));line-height:1.9}}
+@media (max-width:480px){body{font-size:calc(16.5px * var(--font-scale,1))}}

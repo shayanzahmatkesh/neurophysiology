@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مار و پله | اتاق بازی پورتال فیزیولوژی اعصاب</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='48' font-size='46'%3E🧠%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="games.css">
+<link rel="stylesheet" href="../css/font-scale.css">
+<script src="../js/font-scale.js"></script>
+<style>#board{width:min(100%,620px);height:auto;display:block;margin:0 auto;direction:ltr}
+.pawn{transition:transform .3s ease}</style>
+</head>
+<body>
+<div class="g-wrap">
+  <div class="g-top">
+    <a class="g-brand" href="../index.html"><span class="mark" aria-hidden="true" style="font-size:1.6rem;line-height:1">🧠</span><span>پورتال فیزیولوژی اعصاب</span></a>
+    <span class="font-scale-ctrl" role="group" aria-label="اندازهٔ قلم / Font size"><button type="button" data-font-scale="down" title="کوچک‌تر کردن قلم">A−</button><button type="button" data-font-scale="reset" title="اندازهٔ پیش‌فرض قلم"><span data-font-scale-label>۱۰۰٪</span></button><button type="button" data-font-scale="up" title="بزرگ‌تر کردن قلم">A+</button></span>
+    <a class="g-back" href="../games.html">→ همهٔ بازی‌ها</a>
+  </div>
+  <h1 class="g-title">🐍 مار و پله</h1>
+  <p class="g-sub">از خانهٔ ۱ شروع کنید، از نردبان‌ها بالا بروید، از مارها فرار کنید و زودتر به خانهٔ ۱۰۰ برسید. آوردن ۶ نوبت اضافه می‌دهد.</p>
+
+  <div class="g-layout">
+    <div class="g-board-card"><svg id="board" viewBox="0 0 600 600" role="img" aria-label="صفحه مار و پله"></svg></div>
+    <div class="g-panel">
+      <div class="g-status" id="status"></div>
+      <div class="g-label">تاس</div>
+      <div class="g-dice" id="dice"></div>
+      <div class="g-row">
+        <button class="g-btn primary" id="rollBtn">🎲 تاس بینداز</button>
+        <button class="g-btn" id="newBtn">بازی جدید</button>
+      </div>
+      <div class="g-label">حالت بازی</div>
+      <div class="g-seg" id="modeSeg">
+        <button data-mode="ai" class="active">با کامپیوتر</button>
+        <button data-mode="2p">دو نفره</button>
+      </div>
+      <div class="g-label">جایگاه بازیکن‌ها</div>
+      <div id="positions" class="g-rules"></div>
+      <div class="g-label">قواعد کوتاه</div>
+      <div class="g-rules"><ul>
+        <li>حرکت به صورت زیگزاگ از پایین صفحه به بالا است.</li>
+        <li>پای نردبان = صعود فوری؛ سر مار = سقوط تا دم آن!</li>
+        <li>آوردن ۶ یک نوبت اضافه می‌دهد.</li>
+        <li>رسیدن به ۱۰۰ باید دقیق باشد؛ اگر تاس بیشتر بیاید، مهره به عقب برمی‌گردد.</li>
+      </ul></div>
+    </div>
+  </div>
+</div>
+<div class="g-win" id="winBox"><div class="box"><div class="big">🏆</div><h2 id="winTitle"></h2><p id="winText"></p>
+<button class="g-btn primary" id="winNew">بازی جدید</button> <button class="g-btn" id="winClose">دیدن صفحه</button></div></div>
+
+<script>
+"use strict";
+/* Snakes & Ladders — original implementation for this portal. */
+const $=s=>document.querySelector(s);
+const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+const LADDERS={2:38,4:14,9:31,21:42,28:84,36:44,51:67,71:91,80:100};
+const SNAKES={16:6,47:26,49:11,56:53,62:19,64:60,87:24,93:73,95:75,98:78};
+const SNAKE_COLORS=["#2e9e6b","#7a4fd0","#e05252","#d97c1e","#2b7fb8","#c24d8f","#4d8f2e","#8f2e4d","#1e9e8a","#6b4fd0"];
+const CELL=60;
+let mode="ai", players=[], turn=0, die=null, busy=false, finished=false, gameGen=0;
+
+function cellXY(n){ // 1..100 -> center coords; row 0 bottom
+  const r=Math.floor((n-1)/10), c0=(n-1)%10;
+  const c=r%2===0?c0:9-c0;
+  return {x:c*CELL+30, y:600-(r*CELL+30)};
+}
+function newGame(){
+  gameGen++;
+  players=[
+    {name:mode==="ai"?"شما":"بازیکن ۱ (قرمز)", color:"#e05252", dark:"#b02e2e", pos:1, isAI:false},
+    {name:mode==="ai"?"کامپیوتر":"بازیکن ۲ (آبی)", color:"#3d7bd6", dark:"#27599f", pos:1, isAI:mode==="ai"},
+  ];
+  turn=0; die=null; busy=false; finished=false;
+  $("#winBox").classList.remove("show");
+  status(`بازی شروع شد؛ نوبت ${players[0].name} است. تاس بیندازید!`);
+  render();
+}
+function status(m){ $("#status").textContent=m; }
+function snakePath(a,b,seed){
+  const A=cellXY(a), B=cellXY(b);
+  const mx=(A.x+B.x)/2, my=(A.y+B.y)/2;
+  const dx=B.x-A.x, dy=B.y-A.y, len=Math.hypot(dx,dy)||1;
+  const nx=-dy/len, ny=dx/len, amp=Math.min(46,len*0.32)*(seed%2?1:-1);
+  const p1={x:A.x+dx*0.3+nx*amp, y:A.y+dy*0.3+ny*amp};
+  const p2={x:A.x+dx*0.68-nx*amp, y:A.y+dy*0.68-ny*amp};
+  return {d:`M ${A.x} ${A.y} C ${p1.x} ${p1.y}, ${p2.x} ${p2.y}, ${B.x} ${B.y}`, head:A, tail:B};
+}
+function render(){
+  let g=`<defs><filter id="sh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".3"/></filter></defs>`;
+  const palette=["#fdf6e3","#ede9fe","#fdeeda","#e8f3e4","#f3eafd"];
+  for(let n=1;n<=100;n++){
+    const r=Math.floor((n-1)/10), c0=(n-1)%10, c=r%2===0?c0:9-c0;
+    const x=c*CELL, y=600-(r+1)*CELL;
+    let fill=palette[(r+c)%palette.length];
+    if(n===100) fill="#ffd94d"; if(n===1) fill="#bfe8d8";
+    g+=`<rect x="${x+1}" y="${y+1}" width="${CELL-2}" height="${CELL-2}" rx="9" fill="${fill}" stroke="#d8e2d5"/>`;
+    g+=`<text x="${x+9}" y="${y+19}" font-size="13" font-weight="700" fill="#7a8a7d">${fa(n)}</text>`;
+    if(n===100) g+=`<text x="${x+30}" y="${y+45}" text-anchor="middle" font-size="21">🏆</text>`;
+  }
+  // ladders
+  Object.entries(LADDERS).forEach(([from,to])=>{
+    const A=cellXY(+from), B=cellXY(+to);
+    const dx=B.x-A.x, dy=B.y-A.y, len=Math.hypot(dx,dy), nx=-dy/len*10, ny=dx/len*10;
+    g+=`<g stroke="#a06a35" stroke-width="5" stroke-linecap="round">
+      <line x1="${A.x+nx}" y1="${A.y+ny}" x2="${B.x+nx}" y2="${B.y+ny}"/>
+      <line x1="${A.x-nx}" y1="${A.y-ny}" x2="${B.x-nx}" y2="${B.y-ny}"/></g>`;
+    const rungs=Math.max(2,Math.floor(len/34));
+    for(let i=1;i<rungs;i++){ const t=i/rungs, x=A.x+dx*t, y=A.y+dy*t;
+      g+=`<line x1="${x+nx}" y1="${y+ny}" x2="${x-nx}" y2="${y-ny}" stroke="#c9971c" stroke-width="4.5" stroke-linecap="round"/>`; }
+  });
+  // snakes
+  Object.entries(SNAKES).forEach(([from,to],idx)=>{
+    const {d,head,tail}=snakePath(+from,+to,idx);
+    const col=SNAKE_COLORS[idx%SNAKE_COLORS.length];
+    g+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" opacity=".88"/>
+        <path d="${d}" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-dasharray="2 17" opacity=".35"/>`;
+    g+=`<circle cx="${tail.x}" cy="${tail.y}" r="4.5" fill="${col}"/>`;
+    g+=`<g transform="translate(${head.x},${head.y})">
+      <ellipse rx="14" ry="11" fill="${col}" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>
+      <circle cx="-5" cy="-4" r="3.4" fill="#fff"/><circle cx="5" cy="-4" r="3.4" fill="#fff"/>
+      <circle cx="-5" cy="-4" r="1.7" fill="#222"/><circle cx="5" cy="-4" r="1.7" fill="#222"/>
+      <path d="M0 9 l0 8 M0 17 l-4 5 M0 17 l4 5" stroke="#e05252" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>`;
+  });
+  // pawns
+  players.forEach((p,i)=>{
+    const {x,y}=cellXY(p.pos);
+    const same=players[1-i].pos===p.pos;
+    const ox=same?(i===0?-14:14):0;
+    g+=`<g class="pawn" transform="translate(${x+ox},${y+8})" filter="url(#sh)">
+      <circle r="16" fill="${p.color}" stroke="${p.dark}" stroke-width="3"/>
+      <circle r="9" fill="#fff" opacity=".92"/><circle r="4.2" fill="${p.dark}"/>
+      ${turn===i&&!finished?`<circle r="21" fill="none" stroke="#ffd94d" stroke-width="3"><animate attributeName="r" values="19;23;19" dur="0.9s" repeatCount="indefinite"/></circle>`:""}
+    </g>`;
+  });
+  $("#board").innerHTML=g;
+  renderDie();
+  $("#positions").innerHTML=players.map(p=>
+    `<span class="g-dot" style="background:${p.color};display:inline-block;vertical-align:-3px"></span> ${p.name}: خانهٔ ${fa(p.pos)}`).join("<br>");
+  $("#rollBtn").disabled=busy||finished||players[turn].isAI;
+}
+const PIPMAP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function renderDie(rolling=false){
+  if(die===null){ $("#dice").innerHTML=`<span style="color:var(--muted)">نوبت ${players[turn].name}</span>`; return; }
+  let cells=""; for(let i=0;i<9;i++) cells+=`<i class="${PIPMAP[die].includes(i)?"on":""}"></i>`;
+  $("#dice").innerHTML=`<div class="die ${rolling?"rolling":""}">${cells}</div><span class="g-turn"><span class="g-dot" style="background:${players[turn].color}"></span>${players[turn].name}</span>`;
+}
+function roll(){
+  if(busy||finished) return;
+  busy=true;
+  die=1+Math.floor(Math.random()*6);
+  render(); renderDie(true);
+  const p=players[turn], d=die, gen=gameGen;
+  status(`${p.name} ${fa(d)} آورد…`);
+  // step-by-step animation
+  let steps=d, dirn=1;
+  (function step(){
+    if(gen!==gameGen) return;
+    if(steps>0){
+      if(p.pos===100) dirn=-1;
+      p.pos+=dirn; steps--; render();
+      setTimeout(step,240);
+    } else {
+      let msg="";
+      if(LADDERS[p.pos]){ msg=`🪜 ${p.name} از نردبان بالا رفت: ${fa(p.pos)} ← ${fa(LADDERS[p.pos])}`; p.pos=LADDERS[p.pos]; }
+      else if(SNAKES[p.pos]){ msg=`🐍 مار ${p.name} را نیش زد: ${fa(p.pos)} ← ${fa(SNAKES[p.pos])}`; p.pos=SNAKES[p.pos]; }
+      render();
+      if(p.pos===100){
+        finished=true; busy=false;
+        status(`${p.name} به خانهٔ ۱۰۰ رسید و برنده شد! 🏆`);
+        $("#winTitle").textContent=`${p.name} برنده شد!`;
+        $("#winText").textContent="زودتر از حریف به خانهٔ ۱۰۰ رسید.";
+        $("#winBox").classList.add("show"); render(); return;
+      }
+      const extra=d===6;
+      status(msg||(extra?`${p.name} شش آورد و نوبت اضافه گرفت!`:`${p.name} به خانهٔ ${fa(p.pos)} رسید.`));
+      setTimeout(()=>{
+        if(gen!==gameGen) return;
+        busy=false; die=null;
+        if(!extra) turn=1-turn;
+        if(!msg) status(`نوبت ${players[turn].name} است${players[turn].isAI?"…":"؛ تاس بیندازید."}`);
+        render();
+        if(players[turn].isAI&&!finished) setTimeout(()=>{ if(gen===gameGen) roll(); },750);
+      }, msg?950:420);
+    }
+  })();
+}
+$("#rollBtn").onclick=roll;
+$("#newBtn").onclick=newGame; $("#winNew").onclick=newGame;
+$("#winClose").onclick=()=>$("#winBox").classList.remove("show");
+$("#modeSeg").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  [...$("#modeSeg").children].forEach(x=>x.classList.toggle("active",x===b));
+  mode=b.dataset.mode; newGame();
+});
+newGame();
+window.__snakes={get players(){return players},get turn(){return turn},roll,newGame};
+</script>
+</body>
+</html>

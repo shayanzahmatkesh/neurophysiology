@@ -23,5 +23,9 @@
     "Sami Bozorgnia",
     "Mersad Alizadeh",
     "Ali Hafezi"
-  ]
+  ],
+  "flashcards": true,
+  "games": true,
+  "offline_zip": "https://github.com/shayanzahmatkesh/neurophysiology/archive/refs/heads/main.zip",
+  "theme_color": "#7c3aed"
 }

@@ -1,0 +1,76 @@
+/* Games section — GI anatomy portal (light-brown minimal theme, Vazirmatn, RTL) */
+@font-face{font-family:"Vazirmatn";src:url("../assets/fonts/vazirmatn-400.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("../assets/fonts/vazirmatn-700.woff") format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("../assets/fonts/vazirmatn-800.woff") format("woff");font-weight:800;font-display:swap}
+*{box-sizing:border-box}
+:root{--bg:#f5f3ff;--card:#fff;--ink:#18181f;--muted:#6b7280;--teal:#7c3aed;--teal-d:#5b21b6;--teal-soft:#ede9fe;--border:#ddd6fe;--gold:#c9971c;--radius:18px;--shadow:0 10px 26px rgba(120,72,20,.14)}
+body{margin:0;font-size:1rem;font-family:"Vazirmatn",Tahoma,sans-serif;background:radial-gradient(1100px 500px at 85% -10%,#ede9fe,transparent),var(--bg);color:var(--ink);min-height:100vh}
+a{color:var(--teal)}
+.g-wrap{max-width:1060px;margin:0 auto;padding:18px 16px 56px}
+.g-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.g-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800}
+.g-brand .mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#a78bfa,#5b21b6);display:grid;place-items:center;font-size:1.3rem}
+.g-back{background:var(--card);border:1px solid var(--border);border-radius:999px;padding:8px 16px;text-decoration:none;font-weight:700;box-shadow:0 2px 8px rgba(120,72,20,.10)}
+.g-hero{text-align:center;padding:26px 10px 8px}
+.g-hero h1{font-size:clamp(1.7rem,4.5vw,2.6rem);margin:.2em 0;font-weight:800}
+.g-hero p{color:var(--muted);margin:.2em auto;max-width:640px;line-height:1.9}
+.g-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:18px;margin-top:26px}
+.g-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);transition:transform .18s,box-shadow .18s;display:flex;flex-direction:column}
+.g-card:hover{transform:translateY(-4px);box-shadow:0 18px 36px rgba(120,72,20,.22)}
+.g-card .art{height:150px;display:grid;place-items:center;font-size:4.2rem;position:relative}
+.g-card .art.chess{background:linear-gradient(135deg,#7c3aed,#4c1d95)}
+.g-card .art.bg{background:linear-gradient(135deg,#8a5a2b,#5b3a17)}
+.g-card .art.ludo{background:linear-gradient(135deg,#e05252,#f2b134 55%,#2e9e6b)}
+.g-card .art.snake{background:linear-gradient(135deg,#2e9e6b,#7c3aed)}
+.g-card .body{padding:16px 18px 18px}
+.g-card h2{margin:0 0 6px;font-size:1.25rem}
+.g-card p{margin:0;color:var(--muted);line-height:1.85;font-size:.93rem}
+.g-card .play{margin-top:14px;display:inline-block;background:var(--teal);color:#fff;font-weight:700;border-radius:999px;padding:8px 20px}
+.g-credits{margin-top:34px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;line-height:2;font-size:.93rem}
+.g-credits h2{margin-top:0;font-size:1.1rem}
+/* game page layout */
+.g-title{font-size:clamp(1.5rem,4vw,2.1rem);font-weight:800;margin:6px 0 2px}
+.g-sub{color:var(--muted);margin:0 0 16px;line-height:1.9}
+.g-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media(max-width:860px){.g-layout{grid-template-columns:1fr}}
+.g-board-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px}
+.g-panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.g-panel h3{margin:0 0 10px;font-size:1rem}
+.g-status{background:var(--teal-soft);border:1px solid var(--border);border-radius:12px;padding:12px 14px;line-height:1.9;font-weight:700;min-height:52px}
+.g-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.g-btn{font-family:inherit;font-weight:700;border:1px solid var(--border);background:#fff;color:var(--ink);border-radius:999px;padding:9px 18px;cursor:pointer;font-size:.95rem;transition:.15s}
+.g-btn:hover{border-color:var(--teal);color:var(--teal-d)}
+.g-btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.g-btn.primary:hover{background:var(--teal-d);color:#fff}
+.g-btn:disabled{opacity:.45;cursor:not-allowed}
+.g-btn.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.g-seg{display:flex;background:var(--teal-soft);border-radius:999px;padding:3px;gap:3px;flex-wrap:wrap}
+.g-seg button{flex:1;font-family:inherit;font-weight:700;border:0;background:transparent;border-radius:999px;padding:8px 10px;cursor:pointer;color:var(--muted);white-space:nowrap}
+.g-seg button.active{background:#fff;color:var(--teal-d);box-shadow:0 2px 8px rgba(120,72,20,.16)}
+.g-label{font-size:.85rem;color:var(--muted);font-weight:700;margin:16px 0 7px}
+.g-label:first-child{margin-top:0}
+.g-rules{color:var(--muted);line-height:2;font-size:.92rem}
+.g-rules ul{margin:6px 0;padding-inline-start:20px}
+.g-dice{display:flex;gap:10px;align-items:center}
+.die{width:54px;height:54px;border-radius:13px;background:linear-gradient(145deg,#fff,#f7ecdc);border:1px solid var(--border);box-shadow:0 4px 12px rgba(120,72,20,.18),inset 0 1px 0 #fff;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:8px}
+.die i{border-radius:50%;place-self:center;width:11px;height:11px}
+.die i.on{background:radial-gradient(circle at 35% 35%,#8b5cf6,#4c1d95)}
+.die.rolling{animation:roll .45s ease}
+@keyframes roll{0%{transform:rotate(0) translateY(0)}30%{transform:rotate(14deg) translateY(-7px)}60%{transform:rotate(-11deg) translateY(2px)}100%{transform:none}}
+.die.used{opacity:.32;filter:grayscale(.6)}
+.g-turn{display:flex;align-items:center;gap:9px;font-weight:800}
+.g-dot{width:18px;height:18px;border-radius:50%;border:2px solid rgba(0,0,0,.18);flex:none}
+.g-win{position:fixed;inset:0;background:rgba(59,36,16,.55);display:none;place-items:center;z-index:50;padding:18px}
+.g-win.show{display:grid}
+.g-win .box{background:#fff;border-radius:22px;padding:34px 30px;text-align:center;max-width:420px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.3);animation:pop .3s ease}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.g-win .big{font-size:3.4rem}
+.g-win h2{margin:.2em 0}
+.g-moves{max-height:180px;overflow:auto;font-size:.9rem;line-height:1.9;color:var(--muted);direction:ltr;text-align:left}
+svg text{font-family:"Vazirmatn",Tahoma,sans-serif}
+.clickable{cursor:pointer}
+@media(max-width:560px){.g-board-card{padding:8px}.die{width:46px;height:46px}}
+
+body{font-size:calc(16px * var(--user-font-scale,1))}
+
+.neuro-mark{width:100%;height:100%;display:block;border-radius:inherit}

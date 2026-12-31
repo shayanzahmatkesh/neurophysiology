@@ -1566,6 +1566,10 @@
             <span class="lang-fa">🧠 مایندمپ</span>
             <span class="lang-en">🧠 Mindmap</span>
           </a>
+          <a href="exports/neurophysiology-ch${String(idx + 1).padStart(2, '0')}.pdf" download class="pmod-btn pdf-btn" title="چاپ / دانلود PDF همین مبحث">
+            <span class="lang-fa">🖨️ PDF مبحث</span>
+            <span class="lang-en">🖨️ Module PDF</span>
+          </a>
         </div>
       `;
       grid.appendChild(card);
@@ -1715,6 +1719,11 @@
     const mmCard = $('#qnavMindmapCard');
     if (mmCard && mod && mod.id) {
       mmCard.setAttribute('href', 'mindmap.html?mod=' + encodeURIComponent(mod.id));
+    }
+    const pdfCard = $('#qnavPdfCard');
+    if (pdfCard && mod) {
+      const num = Number(mod.number || String(mod.id || '').replace(/\D/g, '')) || 1;
+      pdfCard.setAttribute('href', 'exports/neurophysiology-ch' + String(num).padStart(2, '0') + '.pdf');
     }
     // Neutral module footer: module title only (no instructor/author repeat;
     // credits live once, on the home page).

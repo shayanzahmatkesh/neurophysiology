@@ -12,6 +12,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/flashcards.css">
+  <link rel="stylesheet" href="css/font-scale.css">
+  <script src="js/font-scale.js"></script>
 <script>
     window.MathJax = {
       tex: {
@@ -111,6 +115,13 @@
           <button type="button" class="seg-btn" data-theme-switch="dark" title="تیره / Dark">☾</button>
         </div>
 
+        <div class="segmented-control font-scale-control" role="group" aria-label="اندازهٔ قلم / Font size">
+          <button type="button" class="seg-btn" data-font-scale="down" title="کوچک‌تر کردن قلم / Smaller font">A−</button>
+          <button type="button" class="seg-btn" data-font-scale="reset" title="اندازهٔ پیش‌فرض قلم / Default font size"><span data-font-scale-label>۱۰۰٪</span></button>
+          <button type="button" class="seg-btn" data-font-scale="up" title="بزرگ‌تر کردن قلم / Larger font">A+</button>
+        </div>
+        <a class="action-pill-btn" href="flashcards.html" title="فلش‌کارت‌های مرور فاصله‌دار / Spaced-repetition flashcards"><span>🃏</span><span class="btn-label lang-fa">فلش‌کارت</span><span class="btn-label lang-en">Flashcards</span></a>
+        <a class="action-pill-btn games-header-btn" href="games.html" title="اتاق بازی / Games room"><span>🎲</span><span class="btn-label lang-fa">اتاق بازی</span><span class="btn-label lang-en">Games</span></a>
         <button id="snowToggleBtn" class="action-pill-btn snow-toggle-btn active" type="button" aria-pressed="true" title="برف / Snow">
           <span aria-hidden="true">❄️</span>
           <span class="btn-label lang-fa">برف</span>
@@ -203,7 +214,10 @@
           <span class="lang-fa"><strong>کانال تلگرام:</strong> <span dir="ltr">@semums_med59jozve</span></span>
           <span class="lang-en"><strong>Telegram:</strong> <span dir="ltr">@semums_med59jozve</span></span>
         </a>
-      </div>
+        <a href="flashcards.html" class="credit-pill"><span class="credit-icon">🃏</span><span class="lang-fa"><strong>فلش‌کارت‌ها</strong> (۵۰۳ سؤال + خلاصه‌ها)</span><span class="lang-en"><strong>Flashcards</strong> (503 questions + summaries)</span></a>
+        <a href="games.html" class="credit-pill"><span class="credit-icon">🎲</span><span class="lang-fa"><strong>اتاق بازی</strong></span><span class="lang-en"><strong>Games Room</strong></span></a>
+        <a href="https://github.com/shayanzahmatkesh/neurophysiology/archive/refs/heads/main.zip" class="credit-pill" download><span class="credit-icon">📦</span><span class="lang-fa"><strong>دانلود آفلاین کل سایت (ZIP)</strong></span><span class="lang-en"><strong>Download the whole site offline (ZIP)</strong></span></a>
+        </div>
 
       <!-- PDF DOWNLOADS BAR -->
       <div class="portal-pdf-bar" aria-label="دانلود نسخه‌های PDF">
@@ -219,20 +233,44 @@
         <div class="portal-pdf-actions">
           <a href="exports/neurophysiology_handout_fa.pdf" download class="pdf-dl-btn">
             <span class="pdf-dl-title"><span class="lang-fa">جزوه بدون نمونه سؤال</span><span class="lang-en">Handout Only</span></span>
-            <span class="pdf-dl-meta"><span class="lang-fa">۱۳۵ صفحه • ۵۶ مگابایت</span><span class="lang-en">135 pages • 56 MB</span></span>
+            <span class="pdf-dl-meta"><span class="lang-fa">۲۰۸ صفحه • ۵۸ مگابایت</span><span class="lang-en">208 pages • 58 MB</span></span>
           </a>
           <a href="exports/neurophysiology_complete_guide_fa.pdf" download class="pdf-dl-btn is-primary">
             <span class="pdf-dl-title"><span class="lang-fa">جزوه کامل + ۵۰۳ سؤال و پاسخنامه</span><span class="lang-en">Complete Guide + 503 Q&amp;A</span></span>
-            <span class="pdf-dl-meta"><span class="lang-fa">۲۲۴ صفحه • ۶۲ مگابایت</span><span class="lang-en">224 pages • 62 MB</span></span>
+            <span class="pdf-dl-meta"><span class="lang-fa">۳۳۵ صفحه • ۶۴ مگابایت</span><span class="lang-en">335 pages • 64 MB</span></span>
           </a>
           <a href="exports/neurophysiology_questions_fa.pdf" download class="pdf-dl-btn">
             <span class="pdf-dl-title"><span class="lang-fa">فقط بانک ۵۰۳ سؤال + پاسخنامه</span><span class="lang-en">503 Questions &amp; Key</span></span>
-            <span class="pdf-dl-meta"><span class="lang-fa">۹۷ صفحه • ۷ مگابایت</span><span class="lang-en">97 pages • 7 MB</span></span>
+            <span class="pdf-dl-meta"><span class="lang-fa">۱۴۳ صفحه • ۳٫۵ مگابایت</span><span class="lang-en">143 pages • 3.5 MB</span></span>
           </a>
         </div>
       </div>
 
     </div>
+
+
+      <!-- PER-MODULE PDF DOWNLOADS -->
+      <div class="portal-pdf-bar" aria-label="دانلود PDF هر مبحث" style="margin-top:1rem">
+        <div class="portal-pdf-head">
+          <span class="portal-pdf-icon" aria-hidden="true">🖨️</span>
+          <div>
+            <strong class="lang-fa">چاپ / دانلود PDF هر مبحث</strong>
+            <strong class="lang-en">Print / Download Each Module as PDF</strong>
+            <span class="portal-pdf-sub lang-fa">هشت فایل جدا، هر مبحث با خلاصه، سؤالات و پاسخنامهٔ خودش — A4 با فهرست کلیک‌پذیر</span>
+            <span class="portal-pdf-sub lang-en">Eight separate files, each module with its summary, questions and answer key — A4 with clickable TOC</span>
+          </div>
+        </div>
+        <div class="portal-pdf-actions">
+          <a href="exports/neurophysiology-ch01.pdf" download class="pdf-dl-btn"><span class="pdf-dl-title"><span class="lang-fa">🦵 مبحث ۱: عملکردهای حرکتی طناب نخاعی و رفلکس‌های نخاعی</span><span class="lang-en">🦵 Module 1: Spinal Cord Motor Functions and Spinal Reflexes</span></span><span class="pdf-dl-meta"><span class="lang-fa">PDF مبحث (با سؤالات و پاسخنامه)</span><span class="lang-en">Module PDF (with Q&amp;A)</span></span></a>
+          <a href="exports/neurophysiology-ch02.pdf" download class="pdf-dl-btn"><span class="pdf-dl-title"><span class="lang-fa">🎯 مبحث ۲: کنترل حرکتی قشر مغز و ساقهٔ مغز</span><span class="lang-en">🎯 Module 2: Cortical and Brainstem Control of Motor Function</span></span><span class="pdf-dl-meta"><span class="lang-fa">PDF مبحث (با سؤالات و پاسخنامه)</span><span class="lang-en">Module PDF (with Q&amp;A)</span></span></a>
+          <a href="exports/neurophysiology-ch03.pdf" download class="pdf-dl-btn"><span class="pdf-dl-title"><span class="lang-fa">⚖️ مبحث ۳: مخچه و عقده‌های قاعده‌ای در کنترل حرکت</span><span class="lang-en">⚖️ Module 3: The Cerebellum and Basal Ganglia in Motor Control</span></span><span class="pdf-dl-meta"><span class="lang-fa">PDF مبحث (با سؤالات و پاسخنامه)</span><span class="lang-en">Module PDF (with Q&amp;A)</span></span></a>
+          <a href="exports/neurophysiology-ch04.pdf" download class="pdf-dl-btn"><span class="pdf-dl-title"><span class="lang-fa">🧠 مبحث ۴: قشر مغز، عملکردهای شناختی، یادگیری و حافظه</span><span class="lang-en">🧠 Module 4: Cerebral Cortex, Cognitive Functions, Learning, and Memory</span></span><span class="pdf-dl-meta"><span class="lang-fa">PDF مبحث (با سؤالات و پاسخنامه)</span><span class="lang-en">Module PDF (with Q&amp;A)</span></span></a>
+          <a href="exports/neurophysiology-ch05.pdf" download class="pdf-dl-btn"><span class="pdf-dl-title"><span class="lang-fa">❤️ مبحث ۵: دستگاه لیمبیک و هیپوتالاموس؛ سازوکارهای رفتاری و انگیزشی مغز</span><span class="lang-en">❤️ Module 5: The Limbic System and Hypothalamus: Behavioral and Motivational Mechanisms</span></span><span class="pdf-dl-meta"><span class="lang-fa">PDF مبحث (با سؤالات و پاسخنامه)</span><span class="lang-en">Module PDF (with Q&amp;A)</span></span></a>
+          <a href="exports/neurophysiology-ch06.pdf" download class="pdf-dl-btn"><span class="pdf-dl-title"><span class="lang-fa">🌙 مبحث ۶: حالت‌های فعالیت مغز؛ خواب، امواج مغزی، صرع و اختلالات شناختی</span><span class="lang-en">🌙 Module 6: States of Brain Activity: Sleep, Brain Waves, Epilepsy, and Cognitive Disorders</span></span><span class="pdf-dl-meta"><span class="lang-fa">PDF مبحث (با سؤالات و پاسخنامه)</span><span class="lang-en">Module PDF (with Q&amp;A)</span></span></a>
+          <a href="exports/neurophysiology-ch07.pdf" download class="pdf-dl-btn"><span class="pdf-dl-title"><span class="lang-fa">⚡ مبحث ۷: سیستم عصبی خودمختار و مدولای آدرنال</span><span class="lang-en">⚡ Module 7: The Autonomic Nervous System and Adrenal Medulla</span></span><span class="pdf-dl-meta"><span class="lang-fa">PDF مبحث (با سؤالات و پاسخنامه)</span><span class="lang-en">Module PDF (with Q&amp;A)</span></span></a>
+          <a href="exports/neurophysiology-ch08.pdf" download class="pdf-dl-btn"><span class="pdf-dl-title"><span class="lang-fa">💧 مبحث ۸: جریان خون مغزی، مایع مغزی ـ نخاعی و متابولیسم مغز</span><span class="lang-en">💧 Module 8: Cerebral Blood Flow, Cerebrospinal Fluid, and Brain Metabolism</span></span><span class="pdf-dl-meta"><span class="lang-fa">PDF مبحث (با سؤالات و پاسخنامه)</span><span class="lang-en">Module PDF (with Q&amp;A)</span></span></a>
+        </div>
+      </div>
 
     <div class="portal-section-head">
       <h2>
@@ -346,6 +384,16 @@
             <span class="qnav-sub">
               <span class="lang-fa">نقشهٔ ذهنی تعاملی با دانلود PNG، PDF و Word (سایز A4 افقی)</span>
               <span class="lang-en">Interactive mindmap with PNG, PDF &amp; Word (A4 landscape) export</span>
+            </span>
+          </a>
+                  <a id="qnavPdfCard" href="exports/neurophysiology-ch01.pdf" download class="quick-nav-card pdf-card">
+            <div class="qnav-top">
+              <strong class="qnav-title"><span class="lang-fa">🖨️ چاپ / PDF این مبحث</span><span class="lang-en">🖨️ Print / Module PDF</span></strong>
+              <span class="qnav-badge"><span class="lang-fa">A4</span><span class="lang-en">A4</span></span>
+            </div>
+            <span class="qnav-sub">
+              <span class="lang-fa">نسخهٔ چاپی همین مبحث با خلاصه، سؤالات و پاسخنامه و فهرست کلیک‌پذیر</span>
+              <span class="lang-en">Print-ready PDF of this module with summary, questions, answer key and clickable TOC</span>
             </span>
           </a>
         </nav>
@@ -494,5 +542,6 @@ window.PORTAL_MODULES = window.PORTAL_MODULES || {};</script>
   <script src="js/modules/catalog.js"></script>
   <script>window.GI_MODULES = window.GI_MODULES || [];</script>
   <script src="js/app.js"></script>
+  <script src="js/flashcards.js"></script>
 </body>
 </html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شطرنج | اتاق بازی پورتال فیزیولوژی اعصاب</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='48' font-size='46'%3E🧠%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="games.css">
+<link rel="stylesheet" href="../css/font-scale.css">
+<script src="../js/font-scale.js"></script>
+<link rel="stylesheet" href="vendor/cm-chessboard/assets/chessboard.css">
+<link rel="stylesheet" href="vendor/cm-chessboard/assets/extensions/markers/markers.css">
+<link rel="stylesheet" href="vendor/cm-chessboard/assets/extensions/promotion-dialog/promotion-dialog.css">
+<style>
+#board{width:min(100%,640px);margin:0 auto;direction:ltr}
+#board .cm-chessboard .board .square.white{fill:#ede9fe}
+#board .cm-chessboard .board .square.black{fill:#b07a45}
+</style>
+</head>
+<body>
+<div class="g-wrap">
+  <div class="g-top">
+    <a class="g-brand" href="../index.html"><span class="mark" aria-hidden="true" style="font-size:1.6rem;line-height:1">🧠</span><span>پورتال فیزیولوژی اعصاب</span></a>
+    <span class="font-scale-ctrl" role="group" aria-label="اندازهٔ قلم / Font size"><button type="button" data-font-scale="down" title="کوچک‌تر کردن قلم">A−</button><button type="button" data-font-scale="reset" title="اندازهٔ پیش‌فرض قلم"><span data-font-scale-label>۱۰۰٪</span></button><button type="button" data-font-scale="up" title="بزرگ‌تر کردن قلم">A+</button></span>
+    <a class="g-back" href="../games.html">→ همهٔ بازی‌ها</a>
+  </div>
+  <h1 class="g-title">♞ شطرنج</h1>
+  <p class="g-sub">با کامپیوتر در سه سطح دشواری، یا دو نفره روی یک دستگاه. مهره را بکشید یا روی مهره و خانهٔ مقصد کلیک کنید.</p>
+
+  <div class="g-layout">
+    <div class="g-board-card"><div id="board"></div></div>
+    <div class="g-panel">
+      <div class="g-status" id="status">نوبت سفید است. حرکت کنید!</div>
+      <div class="g-label">حالت بازی</div>
+      <div class="g-seg" id="modeSeg">
+        <button data-mode="ai" class="active">با کامپیوتر</button>
+        <button data-mode="2p">دو نفره</button>
+      </div>
+      <div id="aiOpts">
+        <div class="g-label">سطح کامپیوتر</div>
+        <div class="g-seg" id="levelSeg">
+          <button data-level="1">آسان</button>
+          <button data-level="2" class="active">متوسط</button>
+          <button data-level="3">سخت</button>
+        </div>
+        <div class="g-label">رنگ شما</div>
+        <div class="g-seg" id="colorSeg">
+          <button data-color="w" class="active">سفید ♔</button>
+          <button data-color="b">سیاه ♚</button>
+        </div>
+      </div>
+      <div class="g-row">
+        <button class="g-btn primary" id="newBtn">بازی جدید</button>
+        <button class="g-btn" id="undoBtn">بازگشت حرکت</button>
+        <button class="g-btn" id="flipBtn">چرخاندن صفحه</button>
+      </div>
+      <div class="g-label">حرکت‌ها</div>
+      <div class="g-moves" id="moves">—</div>
+      <div class="g-label">راهنما</div>
+      <div class="g-rules"><ul>
+        <li>قلعه‌رفتن، گرفتن آن‌پاسان و ارتقای پیاده پشتیبانی می‌شود.</li>
+        <li>در ارتقای پیاده، مهرهٔ دلخواه را از پنجرهٔ انتخاب برگزینید.</li>
+        <li>«بازگشت حرکت» در حالت کامپیوتری یک دور کامل (حرکت شما و کامپیوتر) را برمی‌گرداند.</li>
+      </ul></div>
+    </div>
+  </div>
+</div>
+<div class="g-win" id="winBox"><div class="box"><div class="big">🏆</div><h2 id="winTitle"></h2><p id="winText"></p>
+<button class="g-btn primary" id="winNew">بازی جدید</button> <button class="g-btn" id="winClose">دیدن صفحه</button></div></div>
+
+<script type="module">
+import {Chess} from "./vendor/chess.mjs";
+import {Game as Engine} from "./vendor/js-chess-engine.mjs";
+import {Chessboard, INPUT_EVENT_TYPE, COLOR} from "./vendor/cm-chessboard/src/Chessboard.js";
+import {Markers, MARKER_TYPE} from "./vendor/cm-chessboard/src/extensions/markers/Markers.js";
+import {PromotionDialog, PROMOTION_DIALOG_RESULT_TYPE} from "./vendor/cm-chessboard/src/extensions/promotion-dialog/PromotionDialog.js";
+
+const $=s=>document.querySelector(s);
+let mode="ai", level=2, humanColor="w", gameGen=0;
+let chess=new Chess(), engine=new Engine(), board=null, thinking=false;
+
+function status(msg){ $("#status").textContent=msg; }
+function faNum(n){ return String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]); }
+function renderMoves(){
+  const h=chess.history(); let out="";
+  for(let i=0;i<h.length;i+=2) out+=`${i/2+1}. ${h[i]} ${h[i+1]||""}  `;
+  $("#moves").textContent=out||"—"; $("#moves").scrollTop=1e6;
+}
+function syncBoard(){ board.setPosition(chess.fen(), true); renderMoves(); }
+function gameOverCheck(){
+  if(chess.isCheckmate()){
+    const winner=chess.turn()==="w"?"سیاه":"سفید";
+    status(`کیش و مات! ${winner} برنده شد. 🏆`);
+    $("#winTitle").textContent="کیش و مات!";
+    $("#winText").textContent=`${winner} برندهٔ بازی شد.`;
+    $("#winBox").classList.add("show"); return true;
+  }
+  if(chess.isDraw()||chess.isStalemate()||chess.isThreefoldRepetition()||chess.isInsufficientMaterial()){
+    status("بازی مساوی شد. 🤝");
+    $("#winTitle").textContent="مساوی!"; $("#winText").textContent="بازی بدون برنده به پایان رسید.";
+    $("#winBox").classList.add("show"); return true;
+  }
+  return false;
+}
+function turnStatus(){
+  if(gameOverCheck()) return;
+  const side=chess.turn()==="w"?"سفید":"سیاه";
+  const check=chess.inCheck()?" — کیش!":"";
+  if(mode==="ai") status(chess.turn()===humanColor?`نوبت شماست (${side})${check}`:`کامپیوتر در حال فکر کردن است…${check}`);
+  else status(`نوبت ${side} است${check}`);
+}
+function applyMove(from,to,promotion){
+  const mv=chess.move({from,to,promotion});
+  if(!mv) return null;
+  try{ engine.move(from.toUpperCase(),to.toUpperCase()); }catch(e){ /* promotion etc: resync below */ }
+  if(engine.exportFEN().split(" ")[0]!==chess.fen().split(" ")[0]) engine=new Engine(chess.fen());
+  return mv;
+}
+function aiTurn(){
+  if(mode!=="ai"||chess.isGameOver()||chess.turn()===humanColor) return;
+  thinking=true; turnStatus();
+  const gen=gameGen;
+  setTimeout(()=>{
+    if(gen!==gameGen||mode!=="ai"||chess.isGameOver()||chess.turn()===humanColor){ thinking=false; return; }
+    try{
+      const res=engine.aiMove(level);
+      const from=Object.keys(res)[0].toLowerCase(), to=res[Object.keys(res)[0]].toLowerCase();
+      let promo=undefined;
+      const piece=chess.get(from);
+      if(piece&&piece.type==="p"&&(to[1]==="8"||to[1]==="1")) promo="q";
+      const mv=chess.move({from,to,promotion:promo});
+      if(!mv) throw new Error("engine move illegal "+from+to);
+      if(engine.exportFEN().split(" ")[0]!==chess.fen().split(" ")[0]) engine=new Engine(chess.fen());
+    }catch(e){ engine=new Engine(chess.fen()); const ms=chess.moves({verbose:true}); const m=ms[Math.floor(Math.random()*ms.length)]; if(m) chess.move(m); }
+    thinking=false; syncBoard(); turnStatus();
+  },350);
+}
+function onInput(event){
+  if(thinking) return false;
+  if(mode==="ai"&&chess.turn()!==humanColor) return false;
+  if(event.type===INPUT_EVENT_TYPE.moveInputStarted){
+    const moves=chess.moves({square:event.squareFrom,verbose:true});
+    if(!moves.length) return false;
+    board.removeMarkers(MARKER_TYPE.dot); board.removeMarkers(MARKER_TYPE.frame);
+    board.addMarker(MARKER_TYPE.frame,event.squareFrom);
+    moves.forEach(m=>board.addMarker(MARKER_TYPE.dot,m.to));
+    return true;
+  }
+  if(event.type===INPUT_EVENT_TYPE.validateMoveInput){
+    const moves=chess.moves({square:event.squareFrom,verbose:true});
+    const cand=moves.filter(m=>m.to===event.squareTo);
+    if(!cand.length) return false;
+    board.removeMarkers(MARKER_TYPE.dot); board.removeMarkers(MARKER_TYPE.frame);
+    if(cand.some(m=>m.promotion)){
+      board.showPromotionDialog(event.squareTo, chess.turn()==="w"?COLOR.white:COLOR.black, result=>{
+        if(result.type===PROMOTION_DIALOG_RESULT_TYPE.pieceSelected){
+          applyMove(event.squareFrom,event.squareTo,result.piece.charAt(1));
+          syncBoard(); turnStatus(); aiTurn();
+        } else syncBoard();
+      });
+      return true; // piece visually stays; dialog decides
+    }
+    applyMove(event.squareFrom,event.squareTo);
+    setTimeout(()=>{ syncBoard(); turnStatus(); aiTurn(); },0);
+    return true;
+  }
+  if(event.type===INPUT_EVENT_TYPE.moveInputCanceled){
+    board.removeMarkers(MARKER_TYPE.dot); board.removeMarkers(MARKER_TYPE.frame);
+  }
+  return true;
+}
+function newGame(){
+  gameGen++;
+  chess=new Chess(); engine=new Engine(); thinking=false;
+  $("#winBox").classList.remove("show");
+  if(board) board.destroy();
+  board=new Chessboard($("#board"),{
+    position:chess.fen(),
+    orientation:(mode==="ai"&&humanColor==="b")?COLOR.black:COLOR.white,
+    assetsUrl:"vendor/cm-chessboard/assets/",
+    style:{pieces:{file:"pieces/staunty.svg"},showCoordinates:true,borderType:"thin"},
+    extensions:[{class:Markers,props:{autoMarkers:null}},{class:PromotionDialog,props:{language:"en"}}]
+  });
+  board.enableMoveInput(onInput);
+  renderMoves(); turnStatus(); aiTurn();
+}
+function seg(id,attr,cb){
+  $(id).addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    [...$(id).children].forEach(x=>x.classList.toggle("active",x===b));
+    cb(b.dataset[attr]);
+  });
+}
+seg("#modeSeg","mode",v=>{mode=v;$("#aiOpts").style.display=v==="ai"?"":"none";newGame();});
+seg("#levelSeg","level",v=>{level=+v;});
+seg("#colorSeg","color",v=>{humanColor=v;newGame();});
+$("#newBtn").onclick=newGame; $("#winNew").onclick=newGame;
+$("#winClose").onclick=()=>$("#winBox").classList.remove("show");
+$("#flipBtn").onclick=()=>board.setOrientation(board.getOrientation()===COLOR.white?COLOR.black:COLOR.white,true);
+$("#undoBtn").onclick=()=>{
+  if(thinking) return;
+  chess.undo(); if(mode==="ai"&&chess.turn()!==humanColor) chess.undo();
+  engine=new Engine(chess.fen()); $("#winBox").classList.remove("show");
+  syncBoard(); turnStatus();
+};
+newGame();
+window.__chess={get chess(){return chess},applyMove,aiTurn,newGame};
+</script>
+</body>
+</html>

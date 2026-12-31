@@ -5,7 +5,7 @@ window.PORTAL_MODULES = {
  "mod1": {
   "id": "mod1",
   "order": 1,
-  "icon": "🦴",
+  "icon": "🦵",
   "titleFa": "عملکردهای حرکتی طناب نخاعی و رفلکس‌های نخاعی",
   "titleEn": "Spinal Cord Motor Functions and Spinal Reflexes",
   "descFa": "سازمان طناب نخاعی، دوک عضلانی و اندام وتری گلژی، رفلکس‌های کششی و فلکسوری، الگوهای گام‌برداری و شوک نخاعی",
@@ -22,7 +22,7 @@ window.PORTAL_MODULES = {
  "mod2": {
   "id": "mod2",
   "order": 2,
-  "icon": "🧠",
+  "icon": "🎯",
   "titleFa": "کنترل حرکتی قشر مغز و ساقهٔ مغز",
   "titleEn": "Cortical and Brainstem Control of Motor Function",
   "descFa": "قشر حرکتی و راه قشری ـ نخاعی، سامانه‌های نزولی داخلی و خارجی، سفتی دسربره و دستگاه دهلیزی و تعادل",
@@ -39,7 +39,7 @@ window.PORTAL_MODULES = {
  "mod3": {
   "id": "mod3",
   "order": 3,
-  "icon": "🧠",
+  "icon": "⚖️",
   "titleFa": "مخچه و عقده‌های قاعده‌ای در کنترل حرکت",
   "titleEn": "The Cerebellum and Basal Ganglia in Motor Control",
   "descFa": "مخچه زمان‌بندی، دقت و هماهنگی حرکت را تنظیم می‌کند و عقده‌های قاعده‌ای الگوهای آموخته‌شده را انتخاب و مقیاس‌بندی می‌کنند؛ مدارها، مسیرهای مستقیم و غیرمستقیم و اختلالات هر دو سامانه در این مبحث بررسی می‌شوند.",
@@ -73,7 +73,7 @@ window.PORTAL_MODULES = {
  "mod5": {
   "id": "mod5",
   "order": 5,
-  "icon": "🧠",
+  "icon": "❤️",
   "titleFa": "دستگاه لیمبیک و هیپوتالاموس؛ سازوکارهای رفتاری و انگیزشی مغز",
   "titleEn": "The Limbic System and Hypothalamus: Behavioral and Motivational Mechanisms",
   "descFa": "سیستم‌های فعال‌کنندهٔ مغز و تشکیلات مشبکی • سیستم‌های نوروهورمونی • آناتومی دستگاه لیمبیک • هیپوتالاموس و اعمال نباتی و درون‌ریز • ریتم شبانه‌روزی SCN • پاداش و تنبیه • هیپوکامپ و آمیگدال و قشر لیمبیک",
@@ -107,7 +107,7 @@ window.PORTAL_MODULES = {
  "mod7": {
   "id": "mod7",
   "order": 7,
-  "icon": "🧠",
+  "icon": "⚡",
   "titleFa": "سیستم عصبی خودمختار و مدولای آدرنال",
   "titleEn": "The Autonomic Nervous System and Adrenal Medulla",
   "descFa": "سازمان‌دهی سمپاتیک و پاراسمپاتیک، ناقل‌ها و گیرنده‌ها، اثرات اندامی، مدولای آدرنال، تون، تخلیهٔ توده‌ای و فارماکولوژی خودمختار",
@@ -124,7 +124,7 @@ window.PORTAL_MODULES = {
  "mod8": {
   "id": "mod8",
   "order": 8,
-  "icon": "🧠",
+  "icon": "💧",
   "titleFa": "جریان خون مغزی، مایع مغزی ـ نخاعی و متابولیسم مغز",
   "titleEn": "Cerebral Blood Flow, Cerebrospinal Fluid, and Brain Metabolism",
   "descFa": "تنظیم متابولیک و خودتنظیمی جریان خون مغزی، ریزگردش و سکته، تشکیل و جذب مایع مغزی ـ نخاعی، سد خونی ـ مغزی، ادم و متابولیسم مغز",

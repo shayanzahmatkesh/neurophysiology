@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تخته نرد | اتاق بازی پورتال فیزیولوژی اعصاب</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='48' font-size='46'%3E🧠%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="games.css">
+<link rel="stylesheet" href="../css/font-scale.css">
+<script src="../js/font-scale.js"></script>
+<style>#board{width:100%;height:auto;display:block;direction:ltr}</style>
+</head>
+<body>
+<div class="g-wrap">
+  <div class="g-top">
+    <a class="g-brand" href="../index.html"><span class="mark" aria-hidden="true" style="font-size:1.6rem;line-height:1">🧠</span><span>پورتال فیزیولوژی اعصاب</span></a>
+    <span class="font-scale-ctrl" role="group" aria-label="اندازهٔ قلم / Font size"><button type="button" data-font-scale="down" title="کوچک‌تر کردن قلم">A−</button><button type="button" data-font-scale="reset" title="اندازهٔ پیش‌فرض قلم"><span data-font-scale-label>۱۰۰٪</span></button><button type="button" data-font-scale="up" title="بزرگ‌تر کردن قلم">A+</button></span>
+    <a class="g-back" href="../games.html">→ همهٔ بازی‌ها</a>
+  </div>
+  <h1 class="g-title">🎲 تخته نرد</h1>
+  <p class="g-sub">مهره‌های روشن در جهت عقربه‌های ساعت دور تخته می‌چرخند و در خانهٔ پایین سمت راست جمع می‌شوند تا بیرون بروند؛ مهره‌های تیره در جهت مخالف حرکت می‌کنند.</p>
+
+  <div class="g-layout">
+    <div class="g-board-card"><svg id="board" viewBox="0 0 800 560" role="img" aria-label="تخته نرد"></svg></div>
+    <div class="g-panel">
+      <div class="g-status" id="status"></div>
+      <div class="g-label">تاس‌ها</div>
+      <div class="g-dice" id="dice"></div>
+      <div class="g-row">
+        <button class="g-btn primary" id="rollBtn">🎲 تاس بینداز</button>
+        <button class="g-btn" id="undoBtn">بازگشت</button>
+        <button class="g-btn" id="newBtn">بازی جدید</button>
+      </div>
+      <div class="g-label">حالت بازی</div>
+      <div class="g-seg" id="modeSeg">
+        <button data-mode="ai" class="active">با کامپیوتر</button>
+        <button data-mode="2p">دو نفره</button>
+      </div>
+      <div class="g-label">امتیاز (پیپ)</div>
+      <div id="pip" class="g-rules"></div>
+      <div class="g-label">قواعد کوتاه</div>
+      <div class="g-rules"><ul>
+        <li>روی مهرهٔ خود کلیک کنید تا خانه‌های مقصد روشن شوند، بعد روی مقصد کلیک کنید.</li>
+        <li>خانه‌ای که دو مهره یا بیشتر از حریف دارد بسته است؛ تک‌مهرهٔ حریف («تک») زده می‌شود و به بار می‌رود.</li>
+        <li>اگر مهره‌ای در بار دارید، اول باید آن را وارد تخته کنید.</li>
+        <li>جفت (دو تاس یکسان) چهار حرکت می‌دهد.</li>
+        <li>وقتی همهٔ مهره‌ها در خانهٔ خودتان جمع شدند، می‌توانید آن‌ها را بیرون ببرید (روی سینی کنار تخته کلیک کنید).</li>
+      </ul></div>
+    </div>
+  </div>
+</div>
+<div class="g-win" id="winBox"><div class="box"><div class="big">🏆</div><h2 id="winTitle"></h2><p id="winText"></p>
+<button class="g-btn primary" id="winNew">بازی جدید</button> <button class="g-btn" id="winClose">دیدن تخته</button></div></div>
+
+<script>
+"use strict";
+/* Backgammon — original implementation for this portal.
+   Points 0..23. Light ("w", human default) moves 23->0, home 0..5, bears off past 0.
+   Dark ("b") moves 0->23, home 18..23, bears off past 23. */
+const $=s=>document.querySelector(s);
+const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+let mode="ai", state, selected=null, historyStack=[], busy=false, gameGen=0;
+function later(fn,ms){ const gen=gameGen; setTimeout(()=>{ if(gen===gameGen) fn(); },ms); }
+
+function initialState(){
+  const pts=Array.from({length:24},()=>({c:null,n:0}));
+  const put=(i,c,n)=>pts[i]={c,n};
+  put(23,"w",2); put(12,"w",5); put(7,"w",3); put(5,"w",5);
+  put(0,"b",2);  put(11,"b",5); put(16,"b",3); put(18,"b",5);
+  return {pts,bar:{w:0,b:0},off:{w:0,b:0},turn:"w",dice:[],rolled:false};
+}
+const opp=c=>c==="w"?"b":"w";
+const dir=c=>c==="w"?-1:1;
+function allHome(s,c){
+  if(s.bar[c]>0) return false;
+  const home=c==="w"?[0,5]:[18,23];
+  return s.pts.every((p,i)=>p.c!==c||(i>=home[0]&&i<=home[1]));
+}
+function movesForDie(s,c,d){
+  const res=[], step=dir(c)*d;
+  const destOK=i=>i>=0&&i<24&&!(s.pts[i].c===opp(c)&&s.pts[i].n>=2);
+  if(s.bar[c]>0){
+    const to=c==="w"?24-d:d-1;
+    if(destOK(to)) res.push({from:"bar",to,die:d});
+    return res;
+  }
+  const canOff=allHome(s,c);
+  for(let i=0;i<24;i++){
+    if(s.pts[i].c!==c) continue;
+    const to=i+step;
+    if(to>=0&&to<24){ if(destOK(to)) res.push({from:i,to,die:d}); }
+    else if(canOff){
+      const exact=c==="w"?i===d-1:i===24-d;
+      // overshoot allowed only from the farthest occupied home point
+      let farthest=true;
+      if(!exact){
+        if(c==="w"){ for(let j=i+1;j<=5;j++) if(s.pts[j].c===c) farthest=false; }
+        else{ for(let j=i-1;j>=18;j--) if(s.pts[j].c===c) farthest=false; }
+      }
+      if(exact||farthest) res.push({from:i,to:"off",die:d});
+    }
+  }
+  return res;
+}
+function legalMoves(s){
+  const seen=new Set(), out=[];
+  for(const d of [...new Set(s.dice)])
+    for(const m of movesForDie(s,s.turn,d)){
+      const k=m.from+">"+m.to+"#"+d;
+      if(!seen.has(k)){seen.add(k);out.push(m);}
+    }
+  return out;
+}
+function applyMove(s,m){
+  const c=s.turn;
+  if(m.from==="bar") s.bar[c]--; else { s.pts[m.from].n--; if(!s.pts[m.from].n) s.pts[m.from].c=null; }
+  if(m.to==="off") s.off[c]++;
+  else{
+    const p=s.pts[m.to];
+    if(p.c===opp(c)&&p.n===1){ s.bar[opp(c)]++; p.c=c; p.n=1; }
+    else { p.c=c; p.n++; }
+  }
+  s.dice.splice(s.dice.indexOf(m.die),1);
+}
+function pipCount(s,c){
+  let p=s.bar[c]*25;
+  s.pts.forEach((pt,i)=>{ if(pt.c===c) p+=pt.n*(c==="w"?i+1:24-i); });
+  return p;
+}
+/* ---- AI: search all dice sequences, heuristic eval ---- */
+function evaluate(s,c){
+  if(s.off[c]===15) return 1e6;
+  if(s.off[opp(c)]===15) return -1e6;
+  let score=(pipCount(s,opp(c))-pipCount(s,c))*2 + (s.off[c]-s.off[opp(c)])*14;
+  score+=(s.bar[opp(c)]-s.bar[c])*22;
+  s.pts.forEach((p,i)=>{
+    if(p.c===c){
+      if(p.n>=2) score+=6;                       // made point
+      if(p.n===1){                                // blot exposure
+        let danger=0;
+        for(let d=1;d<=6;d++){ const j=i-dir(c)*d; if(j>=0&&j<24&&s.pts[j].c===opp(c)) danger++; }
+        if(s.bar[opp(c)]>0 && (c==="w"?i>=18:i<=5)) danger+=1;
+        score-=danger*3.2;
+      }
+      const inHome=c==="w"?i<=5:i>=18;
+      if(inHome) score+=1.5;
+    }
+  });
+  return score+Math.random()*0.6;
+}
+function clone(s){ return JSON.parse(JSON.stringify(s)); }
+function aiBestTurn(s){
+  const c=s.turn; let best=null,bestScore=-Infinity;
+  (function rec(cur,seq){
+    const ms=legalMoves(cur);
+    if(!cur.dice.length||!ms.length){
+      const sc=evaluate(cur,c)- (cur.dice.length*4); // penalise unused dice
+      if(sc>bestScore){bestScore=sc;best=seq;}
+      return;
+    }
+    for(const m of ms){ const nx=clone(cur); applyMove(nx,m); rec(nx,[...seq,m]); }
+  })(clone(s),[]);
+  return best||[];
+}
+/* ---- Rendering ---- */
+const W=800,H=560,M=34,BARW=44,TRAYW=54;
+const colW=(W-2*M-BARW-TRAYW)/12;
+function pointXY(i){
+  // top row: 12..23 left->right is wrong for light moving 23->0; layout:
+  // bottom row left->right: 11..6 | bar | 5..0 ; top row left->right: 12..17 | bar | 18..23
+  let col,top;
+  if(i>=12){ top=true; col=i-12; } else { top=false; col=11-i; }
+  const x=M+col*colW+(col>=6?BARW:0);
+  return {x,top};
+}
+function checkerSVG(cx,cy,c,r=19){
+  const fill=c==="w"?"url(#gradW)":"url(#gradB)", stroke=c==="w"?"#9a7b4f":"#2c1c10";
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+          <circle cx="${cx}" cy="${cy}" r="${r*0.62}" fill="none" stroke="${stroke}" stroke-width="1.4" opacity=".55"/>`;
+}
+function render(){
+  const s=state, legal=s.rolled?legalMoves(s):[];
+  const dests=selected===null?[]:legal.filter(m=>String(m.from)===String(selected));
+  let g=`<defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a06a35"/><stop offset=".5" stop-color="#7d4f22"/><stop offset="1" stop-color="#96622f"/></linearGradient>
+    <linearGradient id="felt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a97c50"/><stop offset="1" stop-color="#8a5f36"/></linearGradient>
+    <radialGradient id="gradW" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff8ea"/><stop offset="1" stop-color="#e3cf9f"/></radialGradient>
+    <radialGradient id="gradB" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#6b4a33"/><stop offset="1" stop-color="#33200f"/></radialGradient>
+  </defs>
+  <rect x="2" y="2" width="${W-4}" height="${H-4}" rx="20" fill="url(#wood)"/>
+  <rect x="${M-8}" y="${M-8}" width="${W-2*M+16-TRAYW}" height="${H-2*M+16}" rx="10" fill="url(#felt)"/>`;
+  const triH=(H-2*M)/2-26;
+  for(let i=0;i<24;i++){
+    const {x,top}=pointXY(i), cx=x+colW/2;
+    const y1=top?M:H-M, y2=top?M+triH:H-M-triH;
+    const col=(i%2===0)?"#e8d5ae":"#7c3f21";
+    g+=`<polygon points="${x+2},${y1} ${x+colW-2},${y1} ${cx},${y2}" fill="${col}" opacity=".92"/>`;
+    const isDest=dests.some(m=>m.to===i);
+    if(isDest) g+=`<circle class="clickable" data-dest="${i}" cx="${cx}" cy="${top?M+triH+16:H-M-triH-16}" r="13" fill="#ffd94d" stroke="#8a6d00" stroke-width="2.5"><animate attributeName="r" values="11;14;11" dur="0.9s" repeatCount="indefinite"/></circle>`;
+    const p=s.pts[i], show=Math.min(p.n,5);
+    for(let k=0;k<show;k++){
+      const cy=top?M+21+k*37:H-M-21-k*37;
+      const canPick=s.rolled&&p.c===s.turn&&legal.some(m=>m.from===i)&&!(mode==="ai"&&s.turn==="b");
+      g+=`<g ${canPick?`class="clickable" data-from="${i}"`:""}>${checkerSVG(cx,cy,p.c)}${selected===i&&k===show-1?`<circle cx="${cx}" cy="${cy}" r="22" fill="none" stroke="#ffd94d" stroke-width="3.5"/>`:""}</g>`;
+    }
+    if(p.n>5) g+=`<text x="${cx}" y="${(top?M+21+4*37:H-M-21-4*37)+5}" text-anchor="middle" font-size="15" font-weight="800" fill="${p.c==="w"?"#5b4322":"#f3e2c2"}">${fa(p.n)}</text>`;
+    g+=`<text x="${cx}" y="${top?M-13:H-M+22}" text-anchor="middle" font-size="12" fill="#f3e2c2" opacity=".85">${fa(i+1)}</text>`;
+  }
+  // bar
+  const barX=M+6*colW;
+  g+=`<rect x="${barX}" y="${M-8}" width="${BARW}" height="${H-2*M+16}" fill="#6e451f"/>`;
+  ["b","w"].forEach((c,idx)=>{
+    for(let k=0;k<Math.min(s.bar[c],5);k++){
+      const cy=c==="b"?M+30+k*37:H-M-30-k*37;
+      const canPick=s.rolled&&s.turn===c&&legal.some(m=>m.from==="bar")&&!(mode==="ai"&&s.turn==="b");
+      g+=`<g ${canPick?`class="clickable" data-from="bar"`:""}>${checkerSVG(barX+BARW/2,cy,c,17)}${selected==="bar"&&k===Math.min(s.bar[c],5)-1?`<circle cx="${barX+BARW/2}" cy="${cy}" r="20" fill="none" stroke="#ffd94d" stroke-width="3.5"/>`:""}</g>`;
+    }
+    if(s.bar[c]>5) g+=`<text x="${barX+BARW/2}" y="${c==="b"?M+30+4*37+5:H-M-30-4*37+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${fa(s.bar[c])}</text>`;
+  });
+  // bear-off tray (right side): dark top, light bottom
+  const trayX=W-M-TRAYW+14;
+  const offDest=dests.some(m=>m.to==="off");
+  g+=`<rect x="${trayX}" y="${M-8}" width="${TRAYW-8}" height="${(H-2*M+16)/2-4}" rx="8" fill="#5d3c1a"/>
+      <rect x="${trayX}" y="${H/2+2}" width="${TRAYW-8}" height="${(H-2*M+16)/2-4}" rx="8" fill="#5d3c1a" ${offDest&&s.turn==="w"?`class="clickable" data-dest="off" stroke="#ffd94d" stroke-width="3.5"`:""}/>`;
+  if(offDest&&s.turn==="b") g+=`<rect x="${trayX}" y="${M-8}" width="${TRAYW-8}" height="${(H-2*M+16)/2-4}" rx="8" fill="none" stroke="#ffd94d" stroke-width="3.5" class="clickable" data-dest="off"/>`;
+  for(let k=0;k<s.off.b;k++) g+=`<rect x="${trayX+5}" y="${M+2+k*13}" width="${TRAYW-18}" height="10" rx="5" fill="url(#gradB)" stroke="#2c1c10"/>`;
+  for(let k=0;k<s.off.w;k++) g+=`<rect x="${trayX+5}" y="${H-M-12-k*13}" width="${TRAYW-18}" height="10" rx="5" fill="url(#gradW)" stroke="#9a7b4f"/>`;
+  g+=`<text x="${trayX+(TRAYW-8)/2}" y="${H/2-12}" text-anchor="middle" font-size="12" fill="#f3e2c2">خروج</text>`;
+  $("#board").innerHTML=g;
+  renderDice(); renderPip();
+  $("#rollBtn").disabled=busy||s.rolled||(mode==="ai"&&s.turn==="b")||s.off.w===15||s.off.b===15;
+  $("#undoBtn").disabled=busy||!historyStack.length;
+}
+const PIPMAP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function dieHTML(v,used,rolling){
+  let cells=""; for(let i=0;i<9;i++) cells+=`<i class="${PIPMAP[v].includes(i)?"on":""}"></i>`;
+  return `<div class="die ${used?"used":""} ${rolling?"rolling":""}">${cells}</div>`;
+}
+let shownDice=[];
+function renderDice(rolling=false){
+  const s=state;
+  if(!shownDice.length){ $("#dice").innerHTML=`<span style="color:var(--muted)">هنوز تاس نینداخته‌اید</span>`; return; }
+  const remaining=[...s.dice];
+  $("#dice").innerHTML=shownDice.map(v=>{
+    const idx=remaining.indexOf(v); const used=idx<0; if(!used) remaining.splice(idx,1);
+    return dieHTML(v,used,rolling);
+  }).join("");
+}
+function renderPip(){
+  $("#pip").innerHTML=`مهره‌های روشن: پیپ ${fa(pipCount(state,"w"))} · بیرون‌رفته ${fa(state.off.w)} از ۱۵<br>مهره‌های تیره: پیپ ${fa(pipCount(state,"b"))} · بیرون‌رفته ${fa(state.off.b)} از ۱۵`;
+}
+function status(m){ $("#status").textContent=m; }
+function name(c){ return mode==="ai"?(c==="w"?"شما":"کامپیوتر"):(c==="w"?"بازیکن روشن":"بازیکن تیره"); }
+function checkEnd(){
+  for(const c of ["w","b"]) if(state.off[c]===15){
+    const gammon=state.off[opp(c)]===0;
+    status(`${name(c)} برنده شد! 🏆${gammon?" (مارس!)":""}`);
+    $("#winTitle").textContent=`${name(c)} برنده شد!`;
+    $("#winText").textContent=gammon?"پیروزی با مارس — حریف هیچ مهره‌ای بیرون نبرده بود!":"همهٔ مهره‌ها از تخته بیرون رفتند.";
+    $("#winBox").classList.add("show"); render(); return true;
+  }
+  return false;
+}
+function afterMove(){
+  selected=null;
+  if(checkEnd()) return;
+  if(!state.dice.length||!legalMoves(state).length){
+    if(state.dice.length) status(`${name(state.turn)} حرکت ممکنی ندارد؛ نوبت عوض می‌شود.`);
+    state.turn=opp(state.turn); state.rolled=false; state.dice=[]; shownDice=[];
+    render();
+    if(mode==="ai"&&state.turn==="b") later(aiTurn,650);
+    else status(`نوبت ${name(state.turn)} است؛ تاس بیندازید.`);
+  } else {
+    status(`${name(state.turn)}: ${fa(state.dice.length)} حرکت دیگر مانده است.`);
+    render();
+  }
+}
+function roll(){
+  if(state.rolled||busy) return;
+  historyStack.push(clone(state));
+  const a=1+Math.floor(Math.random()*6), b=1+Math.floor(Math.random()*6);
+  state.dice=a===b?[a,a,a,a]:[a,b]; shownDice=[a,b]; state.rolled=true;
+  render(); renderDice(true);
+  if(!legalMoves(state).length){ status(`${name(state.turn)} تاس ${fa(a)} و ${fa(b)} آورد ولی حرکت ممکنی ندارد!`); later(afterMove,1100); }
+  else status(`${name(state.turn)} تاس ${fa(a)} و ${fa(b)} آورد${a===b?" — جفت! چهار حرکت":""}. مهره‌ای را انتخاب کنید.`);
+}
+function aiTurn(){
+  if(state.turn!=="b"||mode!=="ai") return;
+  busy=true; render();
+  const a=1+Math.floor(Math.random()*6), b=1+Math.floor(Math.random()*6);
+  state.dice=a===b?[a,a,a,a]:[a,b]; shownDice=[a,b]; state.rolled=true;
+  render(); renderDice(true);
+  status(`کامپیوتر تاس ${fa(a)} و ${fa(b)} آورد${a===b?" — جفت!":""}.`);
+  const seq=aiBestTurn(state);
+  let i=0;
+  (function step(){
+    if(i<seq.length){ applyMove(state,seq[i++]); render(); later(step,620); }
+    else { busy=false; afterMove(); }
+  })();
+  if(!seq.length) later(()=>{busy=false;afterMove();},900);
+}
+$("#board").addEventListener("click",e=>{
+  if(busy||!state.rolled||(mode==="ai"&&state.turn==="b")) return;
+  const destEl=e.target.closest("[data-dest]"), fromEl=e.target.closest("[data-from]");
+  if(destEl&&selected!==null){
+    const to=destEl.dataset.dest==="off"?"off":+destEl.dataset.dest;
+    const cand=legalMoves(state).filter(m=>String(m.from)===String(selected)&&m.to===to);
+    if(cand.length){ applyMove(state,cand[0]); afterMove(); return; }
+  }
+  if(fromEl){ selected=fromEl.dataset.from==="bar"?"bar":+fromEl.dataset.from; render(); }
+});
+$("#rollBtn").onclick=roll;
+$("#undoBtn").onclick=()=>{
+  if(!historyStack.length||busy) return;
+  state=historyStack.pop(); selected=null; shownDice=[]; $("#winBox").classList.remove("show");
+  status(`به ابتدای نوبت ${name(state.turn)} برگشتیم؛ تاس بیندازید.`); render();
+};
+function newGame(){
+  gameGen++;
+  state=initialState(); selected=null; historyStack=[]; shownDice=[]; busy=false;
+  $("#winBox").classList.remove("show");
+  status(mode==="ai"?"بازی شروع شد؛ شما مهره‌های روشن هستید. تاس بیندازید!":"بازی شروع شد؛ نوبت بازیکن روشن است. تاس بیندازید!");
+  render();
+}
+$("#newBtn").onclick=newGame; $("#winNew").onclick=newGame;
+$("#winClose").onclick=()=>$("#winBox").classList.remove("show");
+$("#modeSeg").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  [...$("#modeSeg").children].forEach(x=>x.classList.toggle("active",x===b));
+  mode=b.dataset.mode; newGame();
+});
+newGame();
+window.__bg={get state(){return state},roll,legalMoves,applyMove,afterMove,newGame};
+</script>
+</body>
+</html>

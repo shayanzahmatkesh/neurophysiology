@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منچ | اتاق بازی پورتال فیزیولوژی اعصاب</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='48' font-size='46'%3E🧠%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="games.css">
+<link rel="stylesheet" href="../css/font-scale.css">
+<script src="../js/font-scale.js"></script>
+<style>#board{width:min(100%,620px);height:auto;display:block;margin:0 auto;direction:ltr}
+.pawn{transition:transform .28s ease;cursor:pointer}
+.pawn.movable{filter:drop-shadow(0 0 5px #ffd94d)}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:.75}}
+.halo{animation:pulse .8s infinite}</style>
+</head>
+<body>
+<div class="g-wrap">
+  <div class="g-top">
+    <a class="g-brand" href="../index.html"><span class="mark" aria-hidden="true" style="font-size:1.6rem;line-height:1">🧠</span><span>پورتال فیزیولوژی اعصاب</span></a>
+    <span class="font-scale-ctrl" role="group" aria-label="اندازهٔ قلم / Font size"><button type="button" data-font-scale="down" title="کوچک‌تر کردن قلم">A−</button><button type="button" data-font-scale="reset" title="اندازهٔ پیش‌فرض قلم"><span data-font-scale-label>۱۰۰٪</span></button><button type="button" data-font-scale="up" title="بزرگ‌تر کردن قلم">A+</button></span>
+    <a class="g-back" href="../games.html">→ همهٔ بازی‌ها</a>
+  </div>
+  <h1 class="g-title">🏁 منچ</h1>
+  <p class="g-sub">شش بیاورید تا مهره از خانه بیرون بیاید، دور صفحه بچرخید، مهرهٔ حریف را بزنید و هر چهار مهره را به مرکز برسانید.</p>
+
+  <div class="g-layout">
+    <div class="g-board-card"><svg id="board" viewBox="0 0 600 600" role="img" aria-label="صفحه منچ"></svg></div>
+    <div class="g-panel">
+      <div class="g-status" id="status"></div>
+      <div class="g-label">تاس</div>
+      <div class="g-dice" id="dice"></div>
+      <div class="g-row">
+        <button class="g-btn primary" id="rollBtn">🎲 تاس بینداز</button>
+        <button class="g-btn" id="newBtn">بازی جدید</button>
+      </div>
+      <div class="g-label">حالت بازی</div>
+      <div class="g-seg" id="modeSeg">
+        <button data-mode="ai" class="active">با کامپیوتر</button>
+        <button data-mode="local">چند نفره</button>
+      </div>
+      <div class="g-label" id="countLabel">تعداد حریف‌های کامپیوتری</div>
+      <div class="g-seg" id="countSeg">
+        <button data-n="2">۱ حریف</button>
+        <button data-n="3">۲ حریف</button>
+        <button data-n="4" class="active">۳ حریف</button>
+      </div>
+      <div class="g-label">قواعد کوتاه</div>
+      <div class="g-rules"><ul>
+        <li>برای بیرون‌آوردن مهره از خانه باید ۶ بیاورید؛ آوردن ۶ یک نوبت اضافه می‌دهد.</li>
+        <li>اگر روی مهرهٔ حریف بنشینید، او به خانه برمی‌گردد و شما یک نوبت اضافه می‌گیرید؛ خانه‌های ستاره‌دار و خانه‌های شروع امن‌اند.</li>
+        <li>رساندن هر مهره به مرکز هم نوبت اضافه دارد؛ ورود به مرکز باید با عدد دقیق باشد.</li>
+        <li>سه شش پشت سر هم نوبت را باطل می‌کند.</li>
+      </ul></div>
+    </div>
+  </div>
+</div>
+<div class="g-win" id="winBox"><div class="box"><div class="big">🏆</div><h2 id="winTitle"></h2><p id="winText"></p>
+<button class="g-btn primary" id="winNew">بازی جدید</button> <button class="g-btn" id="winClose">دیدن صفحه</button></div></div>
+
+<script>
+"use strict";
+/* Ludo (منچ) — original implementation for this portal. */
+const $=s=>document.querySelector(s);
+const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+const TRACK=[[6,0],[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0]];
+const COLORS=[
+ {id:"red",   fa:"قرمز", main:"#e05252", dark:"#b02e2e", start:1,  homeCol:[[7,1],[7,2],[7,3],[7,4],[7,5]],  base:[0,0]},
+ {id:"green", fa:"سبز",  main:"#2e9e6b", dark:"#1d7049", start:14, homeCol:[[1,7],[2,7],[3,7],[4,7],[5,7]],  base:[0,9]},
+ {id:"yellow",fa:"زرد",  main:"#f2b134", dark:"#c07f10", start:27, homeCol:[[7,13],[7,12],[7,11],[7,10],[7,9]],base:[9,9]},
+ {id:"blue",  fa:"آبی",  main:"#3d7bd6", dark:"#27599f", start:40, homeCol:[[13,7],[12,7],[11,7],[10,7],[9,7]],base:[9,0]},
+];
+const SAFE=new Set([1,9,14,22,27,35,40,48]); // starts + stars
+const CELL=40;
+let mode="ai", playerCount=4, players=[], turn=0, die=null, movable=[], busy=false, sixStreak=0, finished=false, gameGen=0;
+function later(fn,ms){ const gen=gameGen; setTimeout(()=>{ if(gen===gameGen) fn(); },ms); }
+
+function newGame(){
+  gameGen++;
+  players=COLORS.slice(0,playerCount).map((c,i)=>({
+    ...c, pawns:[-1,-1,-1,-1], isAI:mode==="ai"&&i>0,
+    name:mode==="ai"?(i===0?"شما ("+c.fa+")":"کامپیوتر "+c.fa):"بازیکن "+c.fa
+  }));
+  turn=0; die=null; movable=[]; busy=false; sixStreak=0; finished=false;
+  $("#winBox").classList.remove("show");
+  status(`بازی شروع شد؛ نوبت ${players[0].name} است. تاس بیندازید!`);
+  render(); maybeAI();
+}
+function status(m){ $("#status").textContent=m; }
+function absIndex(p,rel){ return (p.start+rel)%52; }
+function pawnCell(p,rel){
+  if(rel>=0&&rel<=50) return TRACK[absIndex(p,rel)];
+  if(rel>=51&&rel<=55) return p.homeCol[rel-51];
+  return null;
+}
+function legalPawns(p,d){
+  const out=[];
+  p.pawns.forEach((rel,i)=>{
+    if(rel===-1){ if(d===6) out.push(i); }
+    else if(rel<56&&rel+d<=56) out.push(i);
+  });
+  return out;
+}
+function render(){
+  let g=`<defs><filter id="sh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".3"/></filter></defs>`;
+  g+=`<rect x="2" y="2" width="596" height="596" rx="22" fill="#fffdf7" stroke="#d8cfba" stroke-width="3"/>`;
+  // bases
+  COLORS.forEach((c,ci)=>{
+    const active=ci<playerCount, [br,bc]=c.base;
+    g+=`<rect x="${bc*CELL+10}" y="${br*CELL+10}" width="${6*CELL-20}" height="${6*CELL-20}" rx="26" fill="${c.main}" opacity="${active?1:.18}"/>`;
+    g+=`<rect x="${bc*CELL+44}" y="${br*CELL+44}" width="${6*CELL-88}" height="${6*CELL-88}" rx="20" fill="#fff" opacity="${active?.95:.4}"/>`;
+    [[1.55,1.55],[1.55,4.45],[4.45,1.55],[4.45,4.45]].forEach(([r,cc])=>{
+      g+=`<circle cx="${(bc+cc)*CELL}" cy="${(br+r)*CELL}" r="25" fill="${c.main}" opacity="${active?.28:.1}" stroke="${c.dark}" stroke-width="2"/>`;
+    });
+  });
+  // track cells
+  TRACK.forEach(([r,c],i)=>{
+    let fill="#ffffff";
+    COLORS.forEach(col=>{ if(col.start===i) fill=col.main; });
+    g+=`<rect x="${c*CELL+1.5}" y="${r*CELL+1.5}" width="${CELL-3}" height="${CELL-3}" rx="7" fill="${fill}" stroke="#cfc7ae" stroke-width="1.6"/>`;
+    if(SAFE.has(i)&&!COLORS.some(col=>col.start===i))
+      g+=`<text x="${c*CELL+20}" y="${r*CELL+27}" text-anchor="middle" font-size="19" fill="#b8a877">★</text>`;
+    if(COLORS.some(col=>col.start===i))
+      g+=`<text x="${c*CELL+20}" y="${r*CELL+27}" text-anchor="middle" font-size="16" fill="#fff">★</text>`;
+  });
+  // home columns
+  COLORS.forEach(col=>col.homeCol.forEach(([r,c])=>{
+    g+=`<rect x="${c*CELL+1.5}" y="${r*CELL+1.5}" width="${CELL-3}" height="${CELL-3}" rx="7" fill="${col.main}" opacity=".55" stroke="#cfc7ae" stroke-width="1.6"/>`;
+  }));
+  // center triangles
+  const C=300, E=6*CELL;
+  g+=`<polygon points="${E},${E} ${600-E},${E} ${C},${C}" fill="${COLORS[1].main}"/>
+      <polygon points="${600-E},${E} ${600-E},${600-E} ${C},${C}" fill="${COLORS[2].main}"/>
+      <polygon points="${600-E},${600-E} ${E},${600-E} ${C},${C}" fill="${COLORS[3].main}"/>
+      <polygon points="${E},${600-E} ${E},${E} ${C},${C}" fill="${COLORS[0].main}"/>
+      <circle cx="${C}" cy="${C}" r="17" fill="#fff" stroke="#cfc7ae" stroke-width="2"/>
+      <text x="${C}" y="${C+6}" text-anchor="middle" font-size="17">🏁</text>`;
+  // pawns (group by cell for stacking offsets)
+  const spots={};
+  players.forEach((p,pi)=>p.pawns.forEach((rel,i)=>{
+    let x,y;
+    if(rel===-1){ const [br,bc]=p.base; const off=[[1.55,1.55],[1.55,4.45],[4.45,1.55],[4.45,4.45]][i]; y=(br+off[0])*CELL; x=(bc+off[1])*CELL; }
+    else if(rel===56){ const ang=pi*Math.PI/2+Math.PI/4; x=C+Math.cos(ang)*34+(i%2)*16-8; y=C+Math.sin(ang)*34+Math.floor(i/2)*16-8; }
+    else{ const [r,c]=pawnCell(p,rel); const key=r+","+c; spots[key]=(spots[key]||0)+1;
+      const n=spots[key]-1, dx=(n%2)*17-8.5, dy=Math.floor(n/2)*17-8.5;
+      x=c*CELL+20+(n?dx:0); y=r*CELL+20+(n?dy:0); }
+    const canMove=!busy&&die!==null&&pi===turn&&movable.includes(i)&&!players[turn].isAI;
+    if(canMove) g+=`<circle class="halo" cx="${x}" cy="${y}" r="21" fill="#ffd94d"/>`;
+    g+=`<g class="pawn ${canMove?"movable":""}" data-pawn="${i}" transform="translate(${x},${y})" filter="url(#sh)">
+      <circle r="15.5" fill="${p.main}" stroke="${p.dark}" stroke-width="3"/>
+      <circle r="8.5" fill="#ffffff" opacity=".92"/>
+      <circle r="4" fill="${p.dark}"/></g>`;
+  }));
+  $("#board").innerHTML=g;
+  renderDie();
+  $("#rollBtn").disabled=busy||finished||die!==null||players[turn].isAI;
+}
+const PIPMAP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function renderDie(rolling=false){
+  if(die===null){ $("#dice").innerHTML=`<span style="color:var(--muted)">نوبت ${players[turn].name}</span>`; return; }
+  let cells=""; for(let i=0;i<9;i++) cells+=`<i class="${PIPMAP[die].includes(i)?"on":""}"></i>`;
+  $("#dice").innerHTML=`<div class="die ${rolling?"rolling":""}">${cells}</div><span class="g-turn"><span class="g-dot" style="background:${players[turn].main}"></span>${players[turn].name}</span>`;
+}
+function roll(){
+  if(die!==null||busy||finished) return;
+  die=1+Math.floor(Math.random()*6);
+  sixStreak=die===6?sixStreak+1:0;
+  render(); renderDie(true);
+  const p=players[turn];
+  if(sixStreak>=3){
+    status(`${p.name} سه شش پشت سر هم آورد؛ نوبت باطل شد!`);
+    die=null; sixStreak=0; busy=true; render();
+    later(()=>{busy=false;nextTurn(false);},1100); return;
+  }
+  movable=legalPawns(p,die);
+  if(!movable.length){
+    status(`${p.name} ${fa(die)} آورد ولی مهره‌ای برای حرکت ندارد.`);
+    busy=true; render();
+    const wasSix=die===6;
+    later(()=>{busy=false;die=null;nextTurn(wasSix);},1100);
+    return;
+  }
+  status(p.isAI?`${p.name} ${fa(die)} آورد…`:`${p.name} ${fa(die)} آورد؛ روی یکی از مهره‌های روشن کلیک کنید.`);
+  render();
+  if(p.isAI) later(()=>movePawn(aiChoose(p)),750);
+}
+function aiChoose(p){
+  let best=movable[0],bestScore=-1e9;
+  for(const i of movable){
+    const rel=p.pawns[i]; let sc=Math.random()*4;
+    if(rel===-1) sc+=30;
+    const dest=rel===-1?0:rel+die;
+    if(dest===56) sc+=40;
+    if(dest>=51) sc+=18;
+    if(dest<=50){
+      const abs=absIndex(p,dest);
+      if(SAFE.has(abs)) sc+=12;
+      players.forEach((q,qi)=>{ if(qi!==turn&&q.pawns.some(r=>r>=0&&r<=50&&absIndex(q,r)===abs)&&!SAFE.has(abs)) sc+=34; });
+      // danger after move
+      players.forEach((q,qi)=>{ if(qi!==turn) q.pawns.forEach(r=>{ if(r>=0&&r<=50){ const d=(abs-absIndex(q,r)+52)%52; if(d>=1&&d<=6&&!SAFE.has(abs)) sc-=9; } }); });
+    }
+    sc+=dest*0.25;
+    if(sc>bestScore){bestScore=sc;best=i;}
+  }
+  return best;
+}
+function movePawn(i){
+  const p=players[turn], d=die;
+  let extra=d===6, captured=false, home=false;
+  if(p.pawns[i]===-1) p.pawns[i]=0; else p.pawns[i]+=d;
+  const rel=p.pawns[i];
+  if(rel===56){ home=true; extra=true; }
+  if(rel>=0&&rel<=50){
+    const abs=absIndex(p,rel);
+    if(!SAFE.has(abs)){
+      players.forEach((q,qi)=>{ if(qi!==turn) q.pawns=q.pawns.map(r=>{
+        if(r>=0&&r<=50&&absIndex(q,r)===abs){ captured=true; return -1; } return r;
+      }); });
+      if(captured) extra=true;
+    }
+  }
+  die=null; movable=[]; render();
+  if(p.pawns.every(r=>r===56)){
+    finished=true;
+    status(`${p.name} برنده شد! 🏆`);
+    $("#winTitle").textContent=`${p.name} برنده شد!`;
+    $("#winText").textContent="هر چهار مهره به مرکز رسیدند.";
+    $("#winBox").classList.add("show"); render(); return;
+  }
+  if(captured) status(`${p.name} مهرهٔ حریف را زد و یک نوبت اضافه گرفت!`);
+  else if(home) status(`${p.name} یک مهره را به مرکز رساند و نوبت اضافه گرفت!`);
+  else if(extra) status(`${p.name} شش آورد و نوبت اضافه گرفت!`);
+  busy=true; render();
+  later(()=>{busy=false;nextTurn(extra);},650);
+}
+function nextTurn(extra){
+  if(!extra){ turn=(turn+1)%players.length; sixStreak=0; }
+  die=null; movable=[];
+  status(`نوبت ${players[turn].name} است${players[turn].isAI?"…":"؛ تاس بیندازید."}`);
+  render(); maybeAI();
+}
+function maybeAI(){
+  if(!finished&&players[turn].isAI){ busy=false; later(roll,700); }
+}
+$("#board").addEventListener("click",e=>{
+  const el=e.target.closest("[data-pawn]");
+  if(!el||busy||die===null||players[turn].isAI) return;
+  const i=+el.dataset.pawn;
+  if(movable.includes(i)) movePawn(i);
+});
+$("#rollBtn").onclick=roll;
+$("#newBtn").onclick=newGame; $("#winNew").onclick=newGame;
+$("#winClose").onclick=()=>$("#winBox").classList.remove("show");
+function seg(id,cb){ $(id).addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b)return;
+  [...$(id).children].forEach(x=>x.classList.toggle("active",x===b)); cb(b); }); }
+seg("#modeSeg",b=>{ mode=b.dataset.mode;
+  $("#countLabel").textContent=mode==="ai"?"تعداد حریف‌های کامپیوتری":"تعداد بازیکن‌ها";
+  newGame(); });
+seg("#countSeg",b=>{ playerCount=+b.dataset.n; newGame(); });
+newGame();
+window.__ludo={get players(){return players},get turn(){return turn},get die(){return die},roll,movePawn,newGame,
+  setDieForTest:d=>{die=d;movable=legalPawns(players[turn],d);render();}};
+</script>
+</body>
+</html>

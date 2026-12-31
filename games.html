@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بازی‌ها | پورتال فیزیولوژی اعصاب</title>
+<meta name="description" content="چهار بازی کلاسیک: شطرنج، تخته نرد، منچ و مار و پله — با کامپیوتر یا دو نفره، بدون نیاز به اینترنت">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='48' font-size='46'%3E🧠%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="games/games.css">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/font-scale.css">
+<script src="js/font-scale.js"></script>
+</head>
+<body>
+<div class="g-wrap">
+  <div class="g-top">
+    <a class="g-brand" href="index.html"><span class="mark"><span aria-hidden="true" style="font-size:1.6rem;line-height:1">🧠</span></span><span>پورتال فیزیولوژی اعصاب</span></a>
+    <span style="display:inline-flex;gap:.3rem;align-items:center"><button type="button" data-font-scale="down" title="کوچک‌تر کردن قلم">A−</button><button type="button" data-font-scale="reset" title="اندازهٔ پیش‌فرض قلم"><span data-font-scale-label>۱۰۰٪</span></button><button type="button" data-font-scale="up" title="بزرگ‌تر کردن قلم">A+</button></span>
+    <a class="g-back" href="index.html">→ بازگشت به صفحهٔ اصلی</a>
+  </div>
+
+  <div class="g-hero">
+    <div style="font-size:3rem">🎲</div>
+    <h1>اتاق بازی</h1>
+    <p>بین دو دور مرور فیزیولوژی اعصاب، یک دست بازی کنید! چهار بازی کلاسیک، با کامپیوتر یا دو نفره روی یک دستگاه؛ روی موبایل و رایانه، حتی بدون اینترنت.</p>
+  </div>
+
+  <div class="g-grid">
+    <a class="g-card" href="games/chess.html">
+      <div class="art chess">♞</div>
+      <div class="body"><h2>شطرنج</h2>
+      <p>با موتور شطرنج در سه سطح دشواری بازی کنید یا دو نفره روبه‌روی هم بنشینید. حرکت‌ها با کشیدن یا کلیک، همراه با ارتقای پیاده و بازگشت حرکت.</p>
+      <span class="play">بازی کنید ←</span></div>
+    </a>
+    <a class="g-card" href="games/backgammon.html">
+      <div class="art bg">🎲</div>
+      <div class="body"><h2>تخته نرد</h2>
+      <p>تاس بیندازید، مهره‌ها را پیش ببرید، مهرهٔ حریف را بزنید و زودتر از او همهٔ مهره‌ها را از تخته بیرون ببرید. با کامپیوتر یا دو نفره.</p>
+      <span class="play">بازی کنید ←</span></div>
+    </a>
+    <a class="g-card" href="games/ludo.html">
+      <div class="art ludo">🏁</div>
+      <div class="body"><h2>منچ</h2>
+      <p>بازی خاطره‌انگیز منچ برای ۲ تا ۴ بازیکن؛ با کامپیوتر (تا سه حریف) یا چند نفره روی یک دستگاه. شش بیاورید، مهره را بیرون بیاورید و حریف را بزنید!</p>
+      <span class="play">بازی کنید ←</span></div>
+    </a>
+    <a class="g-card" href="games/snakes.html">
+      <div class="art snake">🐍</div>
+      <div class="body"><h2>مار و پله</h2>
+      <p>از نردبان‌ها بالا بروید و از مارها فرار کنید تا زودتر به خانهٔ ۱۰۰ برسید. با کامپیوتر یا دو نفره، با تاس و انیمیشن حرکت.</p>
+      <span class="play">بازی کنید ←</span></div>
+    </a>
+  </div>
+
+  <div class="g-credits">
+    <h2>دربارهٔ ساخت این بازی‌ها و مجوزها</h2>
+    <p>بازی <strong>شطرنج</strong> با کتابخانه‌های متن‌باز ساخته شده است:
+      <a href="https://github.com/jhlywa/chess.js" target="_blank" rel="noopener">chess.js</a> (مجوز BSD-2-Clause، قواعد و داوری حرکت‌ها)،
+      <a href="https://github.com/shaack/cm-chessboard" target="_blank" rel="noopener">cm-chessboard</a> (مجوز MIT، صفحه و مهره‌های SVG) و
+      <a href="https://github.com/josefjadrny/js-chess-engine" target="_blank" rel="noopener">js-chess-engine</a> (مجوز MIT، موتور حریف کامپیوتری).
+      متن کامل مجوزها در پوشهٔ <code dir="ltr">games/licenses/</code> نگهداری می‌شود و کد کتابخانه‌ها به‌صورت محلی در <code dir="ltr">games/vendor/</code> قرار دارد تا بازی بدون اینترنت هم کار کند.</p>
+    <p>بازی‌های <strong>تخته نرد</strong>، <strong>منچ</strong> و <strong>مار و پله</strong> برای همین پورتال به‌صورت اختصاصی پیاده‌سازی شده‌اند؛ چون پروژه‌های متن‌باز موجود برای آن‌ها یا مجوز ناسازگار (GPL/بدون مجوز) داشتند یا گرافیک و تجربهٔ کاربری ضعیفی ارائه می‌کردند.</p>
+  </div>
+</div>
+<footer class="site-bottom-footer" style="text-align:center;padding:1.2rem 1rem;margin-top:2rem;border-top:1px solid #ddd6fe;font-size:.92rem;line-height:1.9"><div>نویسندگان: شایان زحمت‌کش، علی شنائیان، طاها شاهچراغ، سامی بزرگ‌نیا، مرصاد علیزاده، علی حافظی</div><div><a href="https://t.me/semums_med59jozve" target="_blank" rel="noopener noreferrer">کانال تلگرام: <span dir="ltr">@semums_med59jozve</span></a></div><div>گروه فیزیولوژی، دانشگاه علوم پزشکی سمنان • <span dir="ltr">SEMUMS</span></div></footer>
+</body>
+</html>
