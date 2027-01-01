@@ -6,9 +6,6 @@
 <title>مایندمپ فیزیولوژی اعصاب</title>
 <meta name="description" content="نقشه ذهنی تعاملی هشت مبحث فیزیولوژی اعصاب؛ ۹۴ بخش و ۳۰۷ نکتهٔ کلیدی">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='48' font-size='46'%3E❄️%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f5f3ff;--bg2:#faf8ff;--card:#fff;--text:#2e1065;--muted:#7c6aa8;--border:#ddd6fe;
@@ -77,6 +74,11 @@ button.primary{background:linear-gradient(135deg,#a78bfa,#4c1d95);color:#fff;bor
 <script src="js/font-scale.js"></script>
 </head>
 <body>
+<div class="v3-subbar" style="position:sticky;top:0;z-index:50;display:flex;gap:.5rem;align-items:center;justify-content:space-between;padding:.5rem .9rem;background:#f5f3ff;border-bottom:1px solid #ddd6fe;font-family:Vazirmatn,Tahoma,sans-serif">
+<a href="index.html" style="color:#7c3aed;font-weight:800;text-decoration:none;border:1px solid #ddd6fe;background:#fff;border-radius:999px;padding:.4rem 1rem">→ بازگشت به صفحهٔ اصلی</a>
+<button type="button" id="v3DarkBtn" style="font:inherit;font-weight:800;cursor:pointer;border:1px solid #ddd6fe;background:#fff;color:#7c3aed;border-radius:999px;padding:.4rem 1rem">☾ حالت تیره</button></div>
+<script>(function(){var k='v3_dark_neurophysiology';function ap(d){document.documentElement.dataset.theme=d?'dark':'light';var b=document.getElementById('v3DarkBtn');if(b)b.textContent=d?'☀ حالت روشن':'☾ حالت تیره';}var d=false;try{d=localStorage.getItem(k)==='1'}catch(e){}ap(d);document.getElementById('v3DarkBtn').addEventListener('click',function(){d=!d;try{localStorage.setItem(k,d?'1':'0')}catch(e){}ap(d);});})();</script>
+
 <canvas id="snow" aria-hidden="true"></canvas>
 <header>
   <div class="brand">

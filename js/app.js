@@ -298,6 +298,21 @@
   // wrapper (captions, notes) is preserved as its own block, in order.
   const TABLE_WRAPPER_CLASSES = ['table-scroll', 'table-wrap', 'atlas-table-wrap', 'atlas-table-scroll'];
 
+
+  // v10: split a long paragraph's HTML at the sentence end nearest its
+  // midpoint (outside tags), giving figures more anchor paragraphs.
+  function splitParaHtml(html) {
+    const re = /([.\u06D4\u061F])\s+/g; let m, best = -1;
+    while ((m = re.exec(html))) {
+      const before = html.slice(0, m.index);
+      if ((before.match(/</g) || []).length !== (before.match(/>/g) || []).length) continue;
+      if (m.index < html.length * 0.3 || m.index > html.length * 0.75) continue;
+      if (best < 0 || Math.abs(m.index - html.length / 2) < Math.abs(best - html.length / 2)) best = m.index;
+    }
+    if (best < 0) return [html];
+    return [html.slice(0, best + 1), html.slice(best + 1).trim()];
+  }
+
   function sectionHtmlToBlocks(html) {
     const tpl = document.createElement('template');
     tpl.innerHTML = html || '';
@@ -420,6 +435,36 @@
         Array.from(el.childNodes).forEach(processNode);
         return;
       }
+      // v10: split multi-paragraph bi-blocks so figures can anchor
+      // between paragraphs instead of stacking after one big block
+      if (el.classList && el.classList.contains('bi-block')) {
+        const faEl = el.querySelector(':scope > .lang-fa'), enEl = el.querySelector(':scope > .lang-en');
+        const faKids = faEl ? [...faEl.children] : [], enKids = enEl ? [...enEl.children] : [];
+        if (faKids.length === 1 && enKids.length === 1
+            && faKids[0].tagName === 'P' && enKids[0].tagName === 'P'
+            && faKids[0].textContent.trim().length > 380) {
+          const splitN = (h, n) => n <= 1 ? [h] : splitParaHtml(h).flatMap(x => splitN(x, n - 1));
+          const faParts = splitN(faKids[0].innerHTML, faKids[0].textContent.trim().length > 900 ? 3 : 2);
+          const enParts = splitN(enKids[0].innerHTML, faParts.length);
+          if (faParts.length > 1 && enParts.length === faParts.length) {
+            for (let i = 0; i < faParts.length; i++) {
+              blocks.push({ type: 'paragraph', html: '<div class="bi-block">'
+                + '<div class="lang-fa"><p>' + faParts[i] + '</p></div>'
+                + '<div class="lang-en"><p>' + enParts[i] + '</p></div></div>' });
+            }
+            return;
+          }
+        }
+        if (Math.max(faKids.length, enKids.length) > 1) {
+          for (let i = 0; i < Math.max(faKids.length, enKids.length); i++) {
+            const fa = faKids[i] ? faKids[i].outerHTML : '', en = enKids[i] ? enKids[i].outerHTML : '';
+            blocks.push({ type: 'paragraph', html: '<div class="bi-block">'
+              + (fa ? '<div class="lang-fa">' + fa + '</div>' : '')
+              + (en ? '<div class="lang-en">' + en + '</div>' : '') + '</div>' });
+          }
+          return;
+        }
+      }
       blocks.push({ type: 'paragraph', lang: detectLang(el), html: el.outerHTML });
     };
     Array.from(tpl.content.childNodes).forEach(processNode);
@@ -461,12 +506,60 @@
       const sections = m.sections || [];
       const sectionById = {};
       sections.forEach(sec => { sectionById[sec.id] = sec; });
+      let _figCounter = 0; // v5 distributed figures: chapter-wide numbering
       const chapters = sections.map((sec, sIdx) => {
         const allFigures = Array.isArray(sec.figures) ? sec.figures : [];
         const sectionHtml = sec.html || '';
-        // Figures already placed inline in the prose must not be repeated in the
-        // gallery at the end of the section.
-        const galleryFigures = allFigures.filter(f => !(f && f.src && sectionHtml.includes(f.src)));
+        const galleryFigures = [];
+        const _blocks = sectionHtmlToBlocks(sec.html);
+        const _figBlocks = allFigures.filter(f => !(f && f.src && sectionHtml.includes(f.src)))
+          .map(f => ({ type: 'figure', fig: f, figNo: ++_figCounter, figIdx: allFigures.indexOf(f) }));
+        const _merged = [];
+        // v9 semantic placement: each figure goes AFTER the paragraph/block
+        // that actually discusses it (token overlap of figure title+caption
+        // with block text), never right after the section title/heading and
+        // never before its referencing paragraph. Monotonic in figure order.
+        const _stop = new Set('the and for with from that this are was were has have its into than then when which while also each other more most such only over under between within about these those شکل تصویر نمودار است هستند بود باشد دارد دارند شود می‌شود نمی‌شود این آن که از در به با برای یک دو هر نیز هم یا تا بر روی زیر بین پس پیش اگر اما ولی چون زیرا بنابراین همچنین علاوه'.split(' '));
+        const _norm = t => String(t||'').replace(/<[^>]+>/g,' ').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/‌/g,' ').toLowerCase();
+        const _toks = t => new Set(_norm(t).split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>=3 && !_stop.has(w)));
+        const _blockText = b => b.html || (b.rows ? b.rows.flat().join(' ') : '');
+        const _substantive = b => ['paragraph','list','markdown'].includes(b.type) && _norm(_blockText(b)).trim().length > 80;
+        const _blockToks = _blocks.map(b => _toks(_blockText(b)));
+        let _prevAt = 0;
+        const _subsIdx = _blocks.map((b,bi)=>_substantive(b)?bi:-1).filter(x=>x>=0);
+        _figBlocks.forEach((fb, i) => {
+          const tagT = _toks((fb.fig.tagFa||'')+' '+(fb.fig.tagEn||''));
+          const capT = _toks((fb.fig.captionFa||'')+' '+(fb.fig.captionEn||''));
+          let best = -1, bestScore = 0;
+          _blocks.forEach((b, bi) => {
+            if (bi + 1 <= _prevAt || !_substantive(b)) return;
+            const _remFigs = _figBlocks.length - i - 1;
+            const _remSubs = _blocks.slice(bi + 1).filter(_substantive).length;
+            if (_remSubs < _remFigs && _blocks.slice(_prevAt).filter(_substantive).length > _remFigs) return;
+            let sc = 0;
+            tagT.forEach(w => { if (_blockToks[bi].has(w)) sc += 3; });
+            capT.forEach(w => { if (_blockToks[bi].has(w)) sc += 1; });
+            // slight preference for earlier relevant block, keeps figures spread
+            const _target = _subsIdx.length ? _subsIdx[Math.min(_subsIdx.length-1, Math.floor((i+0.5)*_subsIdx.length/Math.max(1,_figBlocks.length)))] : bi;
+            sc -= Math.abs(bi - _target) * 1.2;
+            if (sc > bestScore) { bestScore = sc; best = bi; }
+          });
+          let at;
+          if (best >= 0 && bestScore >= 3) at = best + 1;
+          else {
+            // fallback: even spread, but only after a substantive paragraph
+            let subs = _blocks.map((b,bi)=>_substantive(b)?bi+1:-1).filter(x=>x>_prevAt);
+            if (!subs.length) subs = _blocks.map((b,bi)=>_substantive(b)?bi+1:-1).filter(x=>x>=_prevAt);
+            at = subs.length ? subs[Math.min(subs.length-1, Math.floor((i+1)*subs.length/(_figBlocks.length+1)))] : _blocks.length;
+          }
+          fb._at = Math.max(_prevAt, Math.min(_blocks.length, at));
+          _prevAt = fb._at;
+        });
+        _blocks.forEach((b, bi) => {
+          _merged.push(b);
+          _figBlocks.filter(fb => fb._at === bi + 1).forEach(fb => _merged.push(fb));
+        });
+        _figBlocks.filter(fb => fb._at > _blocks.length || _blocks.length === 0).forEach(fb => _merged.push(fb));
         return {
         id: sec.id,
         indexLabel: String(sIdx + 1).padStart(2, '0'),
@@ -478,7 +571,7 @@
           titleFa: sec.titleFa,
           titleEn: sec.titleEn,
           hideHeader: true,
-          blocks: sectionHtmlToBlocks(sec.html),
+          blocks: _merged,
           figures: allFigures,
           galleryFigures
         }]
@@ -1040,6 +1133,7 @@
       }
 
       const sources = [
+        'js/portal-mathjax.js',
         'https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-svg.js',
         'https://cdnjs.cloudflare.com/ajax/libs/mathjax/4.0.0/tex-mml-svg.js'
       ];
@@ -1566,9 +1660,9 @@
             <span class="lang-fa">🧠 مایندمپ</span>
             <span class="lang-en">🧠 Mindmap</span>
           </a>
-          <a href="exports/neurophysiology-ch${String(idx + 1).padStart(2, '0')}.pdf" download class="pmod-btn pdf-btn" title="چاپ / دانلود PDF همین مبحث">
-            <span class="lang-fa">🖨️ PDF مبحث</span>
-            <span class="lang-en">🖨️ Module PDF</span>
+          <a href="exports/neurophysiology-ch${String(idx + 1).padStart(2, '0')}.pdf" download class="pmod-btn pdf-btn" title="چاپ / دانلود PDF همین مبحث (بدون نمونه سؤال)">
+            <span class="lang-fa">🖨️ چاپ / PDF مبحث</span>
+            <span class="lang-en">🖨️ Print / Module PDF</span>
           </a>
         </div>
       `;
@@ -1881,7 +1975,115 @@
 
     // Inline figures are the only copy shown, so give them the lightbox the
     // end-of-section gallery used to provide.
-    blocksWrap.querySelectorAll('.topic-figure img').forEach(img => {
+
+    // v7: inline (شکل N)/(Figure N) refs inside the preceding relevant
+    // paragraph (end of its last sentence, before the final period),
+    // clickable to the figure. No standalone ref line.
+    blocksWrap.querySelectorAll('.content-block[data-type="figure"] .topic-figure').forEach(figEl => {
+      const m = (figEl.id || '').match(/^fig-(\d+)-(\d+)$/); if (!m) return;
+      const no = parseInt(m[2], 10);
+      const put = (scope, label) => {
+        if (!scope || scope.querySelector(`.fig-ref[data-fig="${no}"]`)) return;
+        // last text-bearing leaf (p/li/div without block children)
+        const leaves = [...scope.querySelectorAll('p,li')].filter(e => e.textContent.trim().length > 15);
+        const big = leaves.filter(e => e.textContent.trim().length > 80);
+        const leaf = big.length ? big[big.length - 1]
+          : (leaves.length ? leaves.slice().sort((x,y)=>y.textContent.length-x.textContent.length)[0] : (scope.closest('p,li') || scope));
+        const a = document.createElement('a');
+        a.className = 'fig-ref'; a.href = '#' + figEl.id; a.dataset.fig = no;
+        a.textContent = label;
+        a.addEventListener('click', ev => { ev.preventDefault();
+          figEl.scrollIntoView({behavior:'smooth', block:'center'});
+          figEl.classList.remove('fig-highlight'); void figEl.offsetWidth;
+          figEl.classList.add('fig-highlight');
+          setTimeout(() => figEl.classList.remove('fig-highlight'), 2400); });
+        // v10: insert inside the paragraph, before a mid-paragraph sentence
+        // end (~60% through), never at paragraph end where the ref wraps
+        // onto its own standalone line.
+        const walker = document.createTreeWalker(leaf, NodeFilter.SHOW_TEXT);
+        const nodes = []; let n; while ((n = walker.nextNode())) if (n.nodeValue.trim()) nodes.push(n);
+        const total = nodes.reduce((s,x)=>s+x.nodeValue.length,0);
+        let placed = false, acc = 0;
+        for (const nd of nodes) {
+          const re = /[.۔؟](?=\s|$)/g; let mm;
+          while ((mm = re.exec(nd.nodeValue))) {
+            const pos = acc + mm.index;
+            if (pos > total*0.35 && pos < total-40) {
+              const after = nd.nodeValue.slice(mm.index+1);
+              nd.nodeValue = nd.nodeValue.slice(0, mm.index) + ' ';
+              nd.parentNode.insertBefore(a, nd.nextSibling);
+              a.after(document.createTextNode(nd.nodeValue.endsWith(' ') ? mm[0]+after : mm[0]+after));
+              placed = true; break;
+            }
+          }
+          if (placed) break; acc += nd.nodeValue.length;
+        }
+        if (!placed) {
+          const last = nodes[nodes.length-1];
+          if (last && /[.。]\s*$/.test(last.nodeValue)) {
+            const dot = last.nodeValue.match(/([.。])(\s*)$/);
+            // keep last three words with the ref so it cannot wrap alone
+            last.nodeValue = last.nodeValue.slice(0, dot.index).replace(/\s+(\S+)\s+(\S+)\s*$/, '\u00a0$1\u00a0$2\u00a0');
+            last.parentNode.insertBefore(a, last.nextSibling);
+            a.after(document.createTextNode(dot[1]));
+          } else { leaf.appendChild(document.createTextNode('\u00a0')); leaf.appendChild(a); }
+        }
+      };
+      // nearest preceding text blocks per language (FA/EN may be split blocks)
+      const cands = [];
+      let prev = figEl.closest('.content-block').previousElementSibling;
+      while (prev) { if (prev.dataset && !['figure','heading','table'].includes(prev.dataset.type)
+          && prev.textContent.trim().length > 20) cands.push(prev); prev = prev.previousElementSibling; }
+      if (!cands.length) { let nxt = figEl.closest('.content-block').nextElementSibling;
+        while (nxt) { if (nxt.dataset && nxt.dataset.type !== 'figure' && nxt.textContent.trim().length > 20) cands.push(nxt);
+          nxt = nxt.nextElementSibling; } }
+      const hasFa = h => !!h.querySelector('.lang-fa') || (!h.querySelector('.lang-en') && /[\u0600-\u06FF]/.test(h.textContent));
+      const hasEn = h => !!h.querySelector('.lang-en') || (!h.querySelector('.lang-fa') && (h.textContent.match(/[A-Za-z]/g)||[]).length>40);
+      const fwd = []; let nxt2 = figEl.closest('.content-block').nextElementSibling;
+      while (nxt2) { if (nxt2.dataset && !['figure','heading','table'].includes(nxt2.dataset.type)
+          && nxt2.textContent.trim().length > 20) fwd.push(nxt2); nxt2 = nxt2.nextElementSibling; }
+      const faHost = cands.find(hasFa) || fwd.find(hasFa), enHost = cands.find(hasEn) || fwd.find(hasEn);
+      const pickScope = (host, cls) => {
+        const cands = [...(host.classList.contains(cls) ? [host] : []), ...host.querySelectorAll('.' + cls)];
+        if (!cands.length) return host;
+        const paraLen = e => Math.max(0, ...[...e.querySelectorAll('p,li')].map(x => x.textContent.trim().length));
+        // prefer a language scope holding a real paragraph, never a box heading span
+        return cands.sort((a, b) => (paraLen(b) - paraLen(a)) || (b.textContent.length - a.textContent.length))[0];
+      };
+      if (faHost) put(pickScope(faHost, 'lang-fa'), `(شکل ${faNum(no)})`);
+      if (enHost) put(pickScope(enHost, 'lang-en'), `(Figure ${no})`);
+      if (!faHost && !enHost && cands[0]) put(cands[0], `(شکل ${faNum(no)})`);
+      // spread without an EN (or FA) text block: mirror ref in a lang span
+      // beside the other language's ref so both modes show an inline ref.
+      if (faHost && !enHost) { const faA = faHost.querySelector(`.fig-ref[data-fig="${no}"]`);
+        if (faA) { const sp=document.createElement('span'); sp.className='lang-en';
+          const a=faA.cloneNode(false); a.textContent=`(Figure ${no})`;
+          a.addEventListener('click',ev=>{ev.preventDefault();figEl.scrollIntoView({behavior:'smooth',block:'center'});});
+          sp.appendChild(document.createTextNode(' ')); sp.appendChild(a); faA.after(sp); } }
+      if (enHost && !faHost) { const enA = enHost.querySelector(`.fig-ref[data-fig="${no}"]`);
+        if (enA) { const sp=document.createElement('span'); sp.className='lang-fa';
+          const a=enA.cloneNode(false); a.textContent=`(شکل ${faNum(no)})`;
+          a.addEventListener('click',ev=>{ev.preventDefault();figEl.scrollIntoView({behavior:'smooth',block:'center'});});
+          sp.appendChild(document.createTextNode(' ')); sp.appendChild(a); enA.after(sp); } }
+    });
+
+        // final sweep: guarantee one FA + one EN inline ref per figure
+    blocksWrap.querySelectorAll('.content-block[data-type="figure"] .topic-figure').forEach(figEl => {
+      const no = parseInt((figEl.id||'').split('-')[2], 10); if (!no) return;
+      const refs = [...blocksWrap.querySelectorAll(`a.fig-ref[data-fig="${no}"]`)];
+      const hasFa = refs.some(a => a.textContent.includes('شکل'));
+      const hasEn = refs.some(a => a.textContent.includes('Figure'));
+      if (hasFa && hasEn) return;
+      const base = refs[0]; if (!base) return;
+      const mk = (cls, label) => { const sp=document.createElement('span'); sp.className=cls;
+        const a=document.createElement('a'); a.className='fig-ref'; a.href='#'+figEl.id; a.dataset.fig=no;
+        a.textContent=label; a.addEventListener('click',ev=>{ev.preventDefault();
+          figEl.scrollIntoView({behavior:'smooth',block:'center'});});
+        sp.appendChild(document.createTextNode(' ')); sp.appendChild(a); base.after(sp); };
+      if (!hasEn) mk('lang-en', `(Figure ${no})`);
+      if (!hasFa) mk('lang-fa', `(شکل ${faNum(no)})`);
+    });
+        blocksWrap.querySelectorAll('.topic-figure img').forEach(img => {
       const src = img.getAttribute('src') || '';
       const idx = (sp.figures || []).findIndex(f => f && f.src === src);
       if (idx < 0) return;
@@ -1935,6 +2137,11 @@
         '<tr>' + r.map((c, ci) => `<td data-cell="${ri + 1},${ci}">${c}</td>`).join('') + '</tr>'
       ).join('') + '</tbody>';
       inner = `<div class="atlas-table-wrap"><div class="atlas-table-scroll"><table class="atlas-table" data-cols="${cols}">${head}${body}</table></div></div>`;
+    } else if (blk.type === 'figure' && blk.fig) {
+      const f = blk.fig;
+      inner = `<figure class="topic-figure" id="fig-${chIdx + 1}-${blk.figNo}">`
+        + `<img src="${galleryText(resolveFigSrc(f.src))}" data-orig-src="${galleryText(f.src)}" ${figAltAttrs(f)} alt="${galleryText(figPlain(f, 'tag'))}" loading="lazy">`
+        + `<figcaption><strong><span class="lang-fa">شکل ${faNum(blk.figNo)}: </span><span class="lang-en">Figure ${blk.figNo}: </span>${figText(f, 'tag')}</strong> ${figText(f, 'caption')}</figcaption></figure>`;
     } else if (blk.type === 'markdown') {
       inner = `<div class="markdown-content" data-editable-block="html">${blk.html || ''}</div>`;
     }
@@ -2228,7 +2435,7 @@
     grid.innerHTML = `<div class="yt-library-tools"><label><span class="lang-fa">جست‌وجوی ویدیوهای این مبحث</span><span class="lang-en">Search module videos</span><input type="search" class="yt-search" placeholder="عنوان / Topic / Channel" aria-label="Search module videos"></label><span class="yt-results" role="status" aria-live="polite"></span></div>` + videos.map((v) => `
       <article class="yt-card" data-yt-id="${galleryText(v.id)}">
         <div class="yt-stage" data-play-yt="${galleryText(v.id)}" role="button" tabindex="0" aria-label="پخش ویدیو: ${galleryText(v.titleEn)}">
-          <img class="yt-thumb" src="${galleryText(v.thumb || `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`)}" alt="${galleryText(v.titleEn)}" loading="lazy">
+          <img class="yt-thumb" src="${galleryText(v.thumb || `assets/video-thumbs/${v.id}.jpg`)}" alt="${galleryText(v.titleEn)}" loading="lazy">
           <div class="yt-overlay">
             <span class="yt-play-btn" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="currentColor" width="28" height="28"><path d="M8 5v14l11-7z"/></svg>
@@ -2303,8 +2510,7 @@
     filterVideos();
 
     afterRender(sec);
-    // Preload the API while the lesson is visible so the player can attach promptly after a click.
-    loadYouTubeIframeAPI().catch(() => {});
+    // YouTube IFrame API loads on click only, so modules stay clean offline.
 
     const activate = async trigger => {
       const card = trigger.closest('.yt-card');

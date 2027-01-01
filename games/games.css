@@ -1,7 +1,4 @@
 /* Games section — GI anatomy portal (light-brown minimal theme, Vazirmatn, RTL) */
-@font-face{font-family:"Vazirmatn";src:url("../assets/fonts/vazirmatn-400.woff") format("woff");font-weight:400;font-display:swap}
-@font-face{font-family:"Vazirmatn";src:url("../assets/fonts/vazirmatn-700.woff") format("woff");font-weight:700;font-display:swap}
-@font-face{font-family:"Vazirmatn";src:url("../assets/fonts/vazirmatn-800.woff") format("woff");font-weight:800;font-display:swap}
 *{box-sizing:border-box}
 :root{--bg:#f5f3ff;--card:#fff;--ink:#18181f;--muted:#6b7280;--teal:#7c3aed;--teal-d:#5b21b6;--teal-soft:#ede9fe;--border:#ddd6fe;--gold:#c9971c;--radius:18px;--shadow:0 10px 26px rgba(120,72,20,.14)}
 body{margin:0;font-size:1rem;font-family:"Vazirmatn",Tahoma,sans-serif;background:radial-gradient(1100px 500px at 85% -10%,#ede9fe,transparent),var(--bg);color:var(--ink);min-height:100vh}

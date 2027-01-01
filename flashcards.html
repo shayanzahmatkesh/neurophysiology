@@ -27,6 +27,11 @@ h1{text-align:center;margin:.7em 0 .2em}
 </style>
 </head>
 <body data-fc-standalone="1">
+<div class="v3-subbar" style="position:sticky;top:0;z-index:50;display:flex;gap:.5rem;align-items:center;justify-content:space-between;padding:.5rem .9rem;background:#f5f3ff;border-bottom:1px solid #ddd6fe;font-family:Vazirmatn,Tahoma,sans-serif">
+<a href="index.html" style="color:#7c3aed;font-weight:800;text-decoration:none;border:1px solid #ddd6fe;background:#fff;border-radius:999px;padding:.4rem 1rem">→ بازگشت به صفحهٔ اصلی</a>
+<button type="button" id="v3DarkBtn" style="font:inherit;font-weight:800;cursor:pointer;border:1px solid #ddd6fe;background:#fff;color:#7c3aed;border-radius:999px;padding:.4rem 1rem">☾ حالت تیره</button></div>
+<script>(function(){var k='v3_dark_neurophysiology';function ap(d){document.documentElement.dataset.theme=d?'dark':'light';document.documentElement.style.filter=d?'invert(0.92) hue-rotate(180deg)':'none';var b=document.getElementById('v3DarkBtn');if(b)b.textContent=d?'☀ حالت روشن':'☾ حالت تیره';}var d=false;try{d=localStorage.getItem(k)==='1'}catch(e){}ap(d);document.getElementById('v3DarkBtn').addEventListener('click',function(){d=!d;try{localStorage.setItem(k,d?'1':'0')}catch(e){}ap(d);});})();</script>
+
 <div class="wrap">
   <div class="top">
     <a class="brand" href="index.html"><span class="mark"><span aria-hidden="true" style="font-size:1.6rem;line-height:1">🧠</span></span><span>پورتال فیزیولوژی اعصاب</span></a>

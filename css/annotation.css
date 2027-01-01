@@ -1,0 +1,277 @@
+/* ==========================================================================
+   Study annotation layer — highlight / pen / eraser (annotation.js)
+   Original implementation for this portal. Ideas adapted from the public
+   resources list (CSS Custom Highlight API, Pointer Events, structured
+   localStorage model); no third-party code is copied or bundled.
+   Everything is namespaced (.annot-*) and print-hidden so reading, the
+   font-size control and printing are untouched when the tools are off.
+   ========================================================================== */
+
+/* ---- Text highlights (CSS Custom Highlight API: paints Ranges, no DOM
+        mutation, so chapter re-renders / search / edit-sync stay intact) -- */
+::highlight(annot-yellow) { background-color: rgba(250, 214, 90, 0.62); }
+::highlight(annot-green)  { background-color: rgba(110, 231, 183, 0.55); }
+::highlight(annot-sky)    { background-color: rgba(147, 197, 253, 0.58); }
+::highlight(annot-pink)   { background-color: rgba(249, 168, 212, 0.58); }
+::highlight(annot-brown) { background-color: rgba(217, 119, 6, 0.45); }
+html[data-theme="dark"] ::highlight(annot-yellow) { background-color: rgba(250, 204, 21, 0.34); }
+html[data-theme="dark"] ::highlight(annot-green)  { background-color: rgba(52, 211, 153, 0.32); }
+html[data-theme="dark"] ::highlight(annot-sky)    { background-color: rgba(56, 189, 248, 0.34); }
+html[data-theme="dark"] ::highlight(annot-pink)   { background-color: rgba(244, 114, 182, 0.34); }
+html[data-theme="dark"] ::highlight(annot-brown) { background-color: rgba(217, 119, 6, 0.38); }
+
+/* Fallback paint for browsers without the Custom Highlight API
+   (annotation.js wraps the text in <mark class="annot-mark"> instead). */
+.annot-mark { color: inherit; border-radius: 3px; padding: 0.02em 0.08em; }
+.annot-mark[data-annot-color="yellow"] { background-color: rgba(250, 214, 90, 0.62); }
+.annot-mark[data-annot-color="green"]  { background-color: rgba(110, 231, 183, 0.55); }
+.annot-mark[data-annot-color="sky"]    { background-color: rgba(147, 197, 253, 0.58); }
+.annot-mark[data-annot-color="pink"]   { background-color: rgba(249, 168, 212, 0.58); }
+.annot-mark[data-annot-color="brown"] { background-color: rgba(217, 119, 6, 0.45); }
+
+/* ---- Pen / eraser overlay -------------------------------------------------
+   Viewport-sized fixed canvas (chapters are far taller than canvas limits);
+   strokes are stored as vectors and redrawn on scroll/resize. It only
+   captures input while the pen or eraser tool is active, and touch-action
+   is only disabled then, so normal reading/scrolling is never blocked. */
+#annotCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 700; /* above chapter content, below header (950) / lightbox */
+  pointer-events: none;
+}
+body.annot-pen-active #annotCanvas,
+body.annot-eraser-active #annotCanvas {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+body.annot-pen-active,
+body.annot-eraser-active {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---- Floating toggle + toolbar ------------------------------------------- */
+.annot-fab {
+  position: fixed;
+  bottom: 1.15rem;
+  inset-inline-end: 1.15rem;
+  z-index: 965;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent-primary, #92400e);
+  background: var(--surface-card, #ffffff);
+  color: var(--accent-primary, #92400e);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.4;
+  box-shadow: var(--shadow-md, 0 10px 26px rgba(31, 61, 41, 0.13));
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.annot-fab:hover { background: var(--accent-primary-soft, rgba(146, 64, 14, 0.10)); }
+.annot-fab[aria-expanded="true"] {
+  background: var(--accent-primary, #92400e);
+  color: var(--text-inverse, #f2fbfc);
+}
+.annot-fab svg { flex-shrink: 0; }
+.annot-fab:focus-visible,
+.annot-bar button:focus-visible,
+.annot-apply-chip:focus-visible {
+  outline: 2px solid var(--accent-primary, #92400e);
+  outline-offset: 2px;
+}
+
+/* Annotation is a per-chapter study tool: no FAB on the portal home or in
+   the (non-public) edit mode. */
+body.on-home .annot-fab,
+body.on-home .annot-bar,
+body.on-home .annot-apply-chip,
+body.edit-mode .annot-fab,
+body.edit-mode .annot-bar,
+body.edit-mode .annot-apply-chip { display: none !important; }
+
+.annot-bar {
+  position: fixed;
+  bottom: 4.6rem;
+  inset-inline-end: 1.15rem;
+  z-index: 965;
+  max-width: min(560px, calc(100vw - 1.5rem));
+  padding: 0.55rem 0.65rem 0.45rem;
+  border: 1px solid var(--border-subtle, #fde8cc);
+  border-radius: 16px;
+  background: var(--surface-elevated, rgba(255, 251, 243, 0.97));
+  color: var(--text-primary, #292019);
+  box-shadow: var(--shadow-lg, 0 20px 50px rgba(31, 61, 41, 0.20));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.annot-bar[hidden] { display: none !important; }
+.annot-bar-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.annot-bar-row + .annot-bar-row { margin-top: 0.4rem; }
+.annot-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 0.15rem 0.1rem;
+  background: var(--divider-line, rgba(146, 64, 14, 0.16));
+}
+.annot-tool,
+.annot-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  min-height: 40px;
+  padding: 0.38rem 0.7rem;
+  border: 1px solid var(--border-subtle, #fde8cc);
+  border-radius: 999px;
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #292019);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.annot-tool:hover,
+.annot-action:hover { border-color: var(--accent-primary, #92400e); color: var(--accent-primary, #92400e); }
+.annot-tool[aria-pressed="true"] {
+  background: var(--accent-primary, #92400e);
+  border-color: var(--accent-primary, #92400e);
+  color: var(--text-inverse, #f2fbfc);
+}
+.annot-action.is-confirm {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
+}
+.annot-action:disabled { opacity: 0.45; cursor: default; }
+.annot-action:disabled:hover { border-color: var(--border-subtle, #fde8cc); color: var(--text-primary, #292019); }
+.annot-tool svg, .annot-action svg { flex-shrink: 0; }
+
+.annot-swatch {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong, #99cbd1);
+  background: var(--annot-swatch, #fde047);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.annot-swatch[aria-pressed="true"] {
+  border-color: var(--accent-primary, #92400e);
+  box-shadow: 0 0 0 2px var(--surface-card, #ffffff), 0 0 0 4px var(--accent-primary, #92400e);
+}
+.annot-width {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary, #2f4f55);
+}
+.annot-width input[type="range"] { width: 76px; accent-color: var(--accent-primary, #92400e); }
+
+.annot-status {
+  margin-top: 0.4rem;
+  font-size: 0.74rem;
+  line-height: 1.55;
+  color: var(--text-muted, #5b7a80);
+}
+/* Keep the compact toolbar single-language in bilingual mode (FA primary,
+   matching the rest of the reading view's emphasis). */
+html[data-lang-mode="bilingual"] .annot-bar .lang-en,
+html[data-lang-mode="bilingual"] .annot-fab .lang-en,
+html[data-lang-mode="bilingual"] .annot-apply-chip .lang-en { display: none !important; }
+
+/* Touch selection: after selecting text with the highlight tool, this chip
+   applies the highlight (auto-applying mid-selection would fight the
+   native selection handles on mobile). */
+.annot-apply-chip {
+  position: fixed;
+  bottom: 4.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 966;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent-primary, #92400e);
+  background: var(--accent-primary, #92400e);
+  color: var(--text-inverse, #f2fbfc);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.4;
+  box-shadow: var(--shadow-lg, 0 20px 50px rgba(31, 61, 41, 0.20));
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.annot-apply-chip[hidden] { display: none !important; }
+
+@media (max-width: 640px) {
+  .annot-fab { bottom: 0.85rem; inset-inline-end: 0.85rem; }
+  .annot-bar {
+    bottom: 4.3rem;
+    inset-inline: 0.75rem;
+    max-width: none;
+  }
+  .annot-apply-chip { bottom: 9.5rem; }
+  .annot-tool, .annot-action {
+    min-height: 44px;
+    padding: 0.3rem 0.55rem;
+    font-size: 0.78rem;
+  }
+  .annot-swatch { width: 38px; height: 38px; min-width: 38px; }
+}
+
+/* ---- Print: the whole annotation layer (toolbar, canvas, highlight
+        paint) stays off paper; the printed chapter is unchanged. -------- */
+@media print {
+  .annot-fab, .annot-bar, .annot-apply-chip, #annotCanvas { display: none !important; }
+  ::highlight(annot-yellow), ::highlight(annot-green), ::highlight(annot-sky),
+  ::highlight(annot-pink), ::highlight(annot-brown) { background-color: transparent; }
+  .annot-mark { background: transparent !important; padding: 0; }
+}
+
+/* ---- v8: persistent mini indicator ---------------------------------------
+   Closing the panel keeps the active tool usable; the floating button then
+   shows the tool (icon + «قلم فعال / Pen active») in the accent colour so
+   it is obvious drawing/erasing/highlighting is still on, and tapping it
+   reopens the panel. Read tool = plain opener look above. */
+.annot-fab.is-tool-active {
+  background: var(--accent-primary, #92400e);
+  color: var(--text-inverse, #f2fbfc);
+  border-color: var(--accent-primary, #92400e);
+  box-shadow: 0 0 0 3px var(--accent-primary-soft, rgba(146, 64, 14, 0.18)),
+    var(--shadow-md, 0 10px 26px rgba(31, 61, 41, 0.13));
+}
+.annot-fab.is-tool-active:hover { background: var(--accent-primary-hover, #78350f); }
+.annot-fab [data-annot-fab-icon] { display: inline-flex; flex-shrink: 0; }
+.annot-bar .annot-tool[aria-pressed="true"] { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.annot-swatch:focus-visible,
+.annot-width input[type="range"]:focus-visible {
+  outline: 2px solid var(--accent-primary, #92400e);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .annot-fab, .annot-bar, .annot-apply-chip { transition: none !important; animation: none !important; }
+}

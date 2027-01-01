@@ -27,9 +27,8 @@ Points the instructors made out loud in class were checked against the written m
 
 In `exports/` (SEMUMS design studio, exact A4 portrait, clickable table of contents with Persian page numbers, PDF bookmarks):
 
-- `neurophysiology_complete_guide_fa.pdf` — lessons, summaries, questions, and answer keys
+- `neurophysiology_complete_guide_fa.pdf` — complete lessons and summaries (no sample questions in PDFs; quiz stays on the website)
 - `neurophysiology_handout_fa.pdf` — lessons and summaries only
-- `neurophysiology_questions_fa.pdf` — question bank with answer keys
 - `neurophysiology-ch01.pdf` … `neurophysiology-ch08.pdf` — one file per module
 
 ## Running it locally

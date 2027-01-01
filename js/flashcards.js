@@ -1,8 +1,8 @@
 /* Native In-Browser Spaced-Repetition Flashcard Studio (SM-2 + localStorage)
-   Neurophysiology portal (🧠, light-brown theme), adapted from the Bacteriology
+   Neurophysiology portal (🧠, light-purple theme), adapted from the Bacteriology
    js/flashcards.js system. Powers ALL module MCQs (faculty (professor) +
    basic-sciences) + exam-night summary cards across all
-   8 GI-anatomy modules, bilingual FA/EN, with zero external apps.
+   8 neurophysiology modules, bilingual FA/EN, with zero external apps.
    Works standalone on flashcards.html (auto-open) and as an in-page modal
    wherever [data-open-fc] triggers exist. */
 (function () {
