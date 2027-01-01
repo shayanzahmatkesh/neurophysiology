@@ -116,7 +116,7 @@ const viewport=document.getElementById('viewport'), world=document.getElementByI
 const byId=new Map(), parentOf=new Map(), elOf=new Map();
 (function index(node,parent){byId.set(node.id,node); if(parent)parentOf.set(node.id,parent.id); (node.children||[]).forEach(c=>index(c,node));})(DATA,null);
 const params=new URLSearchParams(location.search);
-const focusMod=params.get('mod');
+const focusMod=(params.get('mod')||'').replace(/^mod0+(\d+)$/,'mod$1')||null;
 const expanded=new Set(['root']);
 if(focusMod&&byId.has(focusMod)) expanded.add(focusMod);
 

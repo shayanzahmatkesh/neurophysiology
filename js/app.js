@@ -1818,6 +1818,8 @@
     if (pdfCard && mod) {
       const num = Number(mod.number || String(mod.id || '').replace(/\D/g, '')) || 1;
       pdfCard.setAttribute('href', 'exports/neurophysiology-ch' + String(num).padStart(2, '0') + '.pdf');
+      const hdrPdf = document.getElementById('chapterPdfLink');
+      if (hdrPdf) hdrPdf.setAttribute('href', 'exports/neurophysiology-ch' + String(num).padStart(2, '0') + '.pdf');
     }
     // Neutral module footer: module title only (no instructor/author repeat;
     // credits live once, on the home page).
