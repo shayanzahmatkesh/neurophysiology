@@ -1,64 +1,55 @@
+<div align="center">
+
 # Neurophysiology
 
-A bilingual (Persian/English) study portal for neurophysiology, based on the lectures of **Dr. Ali Rashidipour** and **Dr. Hossein Miladi Gorji**, Department of Physiology, School of Medicine, Semnan University of Medical Sciences (SEMUMS). Light-purple theme with falling snow.
+Interactive bilingual (English / Persian) study portal based on the lectures of **Dr. Ali Rashidipour** and **Dr. Hossein Miladi Gorji** at Semnan University of Medical Sciences (SEMUMS).
 
-**Live site:** https://shayanzahmatkesh.github.io/neurophysiology/
+[![Live Site](https://img.shields.io/badge/Live%20Site-GitHub%20Pages-2563eb?style=for-the-badge)](https://shayanzahmatkesh.github.io/neurophysiology/)
+[![Releases](https://img.shields.io/badge/Offline-Releases-0f766e?style=for-the-badge)](https://github.com/shayanzahmatkesh/neurophysiology/releases)
+[![Modules](https://img.shields.io/badge/Modules-8%20(Guyton%2055–62)-475569?style=for-the-badge)](#-overview)
+[![Questions](https://img.shields.io/badge/MCQs-503-7c3aed?style=for-the-badge)](#-overview)
 
-**Offline download (whole site as ZIP):** [GitHub Releases](https://github.com/shayanzahmatkesh/neurophysiology/releases) · archive: https://github.com/shayanzahmatkesh/neurophysiology/archive/refs/heads/main.zip
+</div>
 
-## Scope
+---
 
-Eight modules, matching Guyton & Hall chapters 55–62 — the part of the book the course actually covered. Chapters 46–54 are intentionally excluded, in the lessons and in the question bank alike.
+## Overview
 
-| | |
+Covers **Guyton & Hall chapters 55–62** (chapters 46–54 are excluded).
+
+| Metric | Count |
 | --- | --- |
-| Modules | 8 |
-| Sections | 94 |
-| Figures | 341, each with its own bilingual title and caption |
-| Questions | 503 with descriptive answer keys (211 faculty, 292 basic-science) |
-| Summaries | Exam-eve summary for every module (307 points) |
-| Flashcards | Spaced repetition (SM-2) over all 503 questions and the summary cards — `flashcards.html` |
-| Videos | 32 curated YouTube videos, four per module |
-| Extras | Interactive mindmap, games room (`games.html`: chess, backgammon, ludo, snakes & ladders), annotation/study tools, adjustable font size (readable mobile baseline) |
+| Modules | **8** |
+| Sections | **94** |
+| Figures | **341** (bilingual captions) |
+| Questions | **503** MCQs (211 faculty, 292 basic-science) with descriptive answer keys |
+| Summaries | **307** exam-eve summary points |
+| Flashcards | SM-2 spaced repetition across all 503 questions & summaries |
+| Videos | **32** curated YouTube lectures (4 per module) |
+| Extras | Interactive mindmap, annotation tools, font scaling, offline games room |
 
-Points the instructors made out loud in class were checked against the written material and added where they were missing. Where a spoken statement and the reference disagree, both are shown and the difference is flagged rather than edited away.
+## Print Editions
 
-## Print editions
+Typeset A4 PDFs in [`exports/`](exports/) with clickable contents and bookmarks:
 
-In `exports/` (SEMUMS design studio, exact A4 portrait, clickable table of contents with Persian page numbers, PDF bookmarks):
+- `neurophysiology_handout_fa.pdf` — full lessons and summaries
+- `neurophysiology_questions_fa.pdf` — question bank with answer keys (97 pp.)
+- `neurophysiology-ch01.pdf` … `neurophysiology-ch08.pdf` — per-module PDFs
 
-- `neurophysiology_handout_fa.pdf` — complete lessons and summaries (no sample questions in PDFs; quiz stays on the website)
-- `neurophysiology_questions_fa.pdf` — question bank with answer key (97 pp.)
-- `neurophysiology-ch01.pdf` … `neurophysiology-ch08.pdf` — one file per module
+## Quick Start
 
-## Running it locally
-
-Static site, no build step. Download the ZIP above, unzip it, then:
+Static HTML, CSS, and JavaScript — no build step required.
 
 ```bash
+git clone https://github.com/shayanzahmatkesh/neurophysiology.git
+cd neurophysiology
 python -m http.server 8000
-```
-
-Open `http://localhost:8000`. On Windows, the included `.bat` file starts a local server for you. Flashcards, games, fonts and figures work offline; YouTube videos need a connection.
-
-## Repository layout
-
-```
-index.html      portal shell (light-purple theme, snow, font-size control)
-flashcards.html spaced-repetition flashcards (SM-2)
-games.html      games room; games/ holds the four games
-mindmap.html    interactive mindmap
-css/            theme, flashcards, font scaling, embedded Vazirmatn
-js/             portal engine, flashcards, font scaling
-js/modules/     one data file per module (mod01–mod08) plus catalog.js
-figures/        captioned figures
-exports/        print-ready PDFs
 ```
 
 ## Credits
 
-- **Instructors:** Dr. Ali Rashidipour, Dr. Hossein Miladi Gorji
+- **Instructors:** Dr. Ali Rashidipour, Dr. Hossein Miladi Gorji — Department of Physiology, SEMUMS
 - **Authors:** Shayan Zahmatkesh, Ali Shenayan, Taha Shahcheragh, Sami Bozorgnia, Mersad Alizadeh, Ali Hafezi
-- **Course notes channel:** [@semums_med59jozve](https://t.me/semums_med59jozve)
+- **Channel:** [@semums_med59jozve](https://t.me/semums_med59jozve)
 
-For educational use. Please credit the authors and instructors if you reuse any part of it.
+*For educational use. Please credit the authors and instructors when reusing material.*
